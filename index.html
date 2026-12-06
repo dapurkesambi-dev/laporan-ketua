@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><script>/* TAMPILAN-LAPTOP: di HP tampil sama seperti laptop (lebar 1100 px), posisi statis. Zoom hanya manual dengan dua jari (tidak ada zoom otomatis). Ubah di Pengaturan > Umum. */(function(){var v='laptop';try{v=JSON.parse(localStorage.getItem('prod.tampilanHP')||'"laptop"')||'laptop';}catch(e){}if(window.parent!==window)return;if(!(v==='laptop'&&Math.min(screen.width,screen.height)<900))return;var m=document.querySelector('meta[name=viewport]');if(!m)return;document.documentElement.classList.add('vp-laptop');function atur(){var lw=matchMedia('(orientation: landscape)').matches?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height);var sc=(lw/1100).toFixed(4);m.setAttribute('content','width=1100, initial-scale='+sc+', minimum-scale='+sc+', maximum-scale=3, user-scalable=yes, viewport-fit=cover');}atur();window.addEventListener('orientationchange',function(){setTimeout(atur,200);});})();</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><script>/* TAMPILAN-LAPTOP: di HP tampil sama seperti laptop (lebar 1100 px), posisi statis. Zoom hanya manual dengan dua jari (tidak ada zoom otomatis). Ubah di Pengaturan > Umum. */(function(){var v='hp';try{v=JSON.parse(localStorage.getItem('prod.tampilanHP')||'"hp"')||'hp';}catch(e){}if(window.parent!==window)return;if(!(v==='laptop'&&Math.min(screen.width,screen.height)<900))return;var m=document.querySelector('meta[name=viewport]');if(!m)return;document.documentElement.classList.add('vp-laptop');function atur(){var lw=matchMedia('(orientation: landscape)').matches?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height);var sc=(lw/1100).toFixed(4);m.setAttribute('content','width=1100, initial-scale='+sc+', minimum-scale='+sc+', maximum-scale=3, user-scalable=yes, viewport-fit=cover');}atur();window.addEventListener('orientationchange',function(){setTimeout(atur,200);});})();</script>
 
 <title>Laporan Ketua Tim Dapur Kesambi</title>
 <meta name="description" content="Laporan Tim Persiapan, Pengolahan dan Pemorsian — SPPG Dapur Kesambi">
@@ -1034,6 +1034,53 @@ html.tema-gelap .lipat-ring .ok{background:#163a2c;color:#8ee0b8}
 @media(max-width:700px){.idcard .idtab th{font-size:12.5px!important;line-height:1.2}}
 </style>
 <style>/* TANPA-DOCK: tombol "Buat Laporan" melayang di bawah dihapus; buat laporan lewat menu samping */#dock{display:none!important}</style>
+<style>/* HP-FORM: tampilan khusus HP (layar < 900 px) — tanpa zoom, kotak setinggi jempol, satu kolom */
+html,body{-webkit-text-size-adjust:100%!important;text-size-adjust:100%!important}
+@media (max-width: 899px){
+  html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]),select,textarea{font-size:16px!important}
+  input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]),select{min-height:44px}
+  textarea{min-height:88px}
+  button,.btn,.xbtn{min-height:40px}
+  .card{border-radius:18px!important}
+  .card>h2,.card .toggle h2{font-size:16px!important;padding:12px 14px!important}
+  /* Identitas: label di atas, kotak di bawah */
+  .idcard .idtab{max-width:none!important;border:0!important}
+  .idcard .idtab tbody{display:grid!important;grid-template-columns:1fr!important;gap:0}
+  .idcard .idtab th{background:transparent!important;border:0!important;min-height:0!important;padding:10px 14px 4px!important;font-size:13.5px!important;color:var(--lavd,#4b3b9a)}
+  .idcard .idtab td{border:0!important;min-height:0!important;padding:0 14px 4px!important;background:transparent!important}
+  .idcard .idtab td input,.idcard .idtab td select,.idcard .idtab td .ro{height:46px!important;min-height:46px!important;border:1.5px solid #d9cff7!important;border-radius:12px!important;padding:0 14px!important;background:#fff!important;font-size:16px!important}
+  html.tema-gelap .idcard .idtab td input,html.tema-gelap .idcard .idtab td select{background:var(--card2,#202020)!important;border-color:var(--line2,#3a3a3a)!important}
+  .idcard .idtab td input:focus{border:2px solid #2563eb!important;background:#eef4ff!important}
+  .idcard .ttdw{min-height:46px}
+  .idcard .timbox{max-width:none!important}
+  .idcard .timbox .wlr,.idcard .timbox .tmr{flex-wrap:wrap}
+  /* Cuci Ompreng: tabel kategori jadi kartu per kategori */
+  .kt-wrap{overflow:visible!important}
+  .kt-tab,.kt-tab tbody{display:block!important;width:100%!important;min-width:0!important}
+  .kt-tab thead{display:none!important}
+  .kt-tab tr.sj-row{display:grid!important;grid-template-columns:1fr 1fr;gap:6px 10px;padding:12px 12px;border-top:1px solid var(--line,#e7e1ee)}
+  .kt-tab tr.sj-row td{display:block;border:0!important;padding:0!important;text-align:left!important;background:transparent!important}
+  .kt-tab tr.sj-row td.l{grid-column:1/-1}
+  .kt-tab tr.sj-row td[data-lbl]::before{content:attr(data-lbl);display:block;font-size:11.5px;font-weight:700;color:var(--muted,#6b6585);margin-bottom:3px}
+  .kt-tab tr.sj-row td[data-lbl^="Hasil"]{grid-column:1/-1}
+  .kt-tab tr.sj-row td .u input{height:44px}
+  .kt-tab tr.sj-row td.sk,.kt-tab tr.sj-row td.pc{font-size:16px;font-weight:800}
+  .kt-tab tfoot{display:block}.kt-tab tfoot tr{display:flex;gap:12px;padding:10px 12px;font-weight:800}
+  .kt-tab tfoot td{border:0!important;padding:0!important}.kt-tab tfoot td:empty{display:none}
+}
+</style>
+<style>/* DESKTOP-STATIS: mode desktop di HP — seluruh halaman ikut membesar/mengecil bersama saat dicubit; tidak ada bagian yang melayang, berpindah, atau berubah ukuran huruf */
+html,body{-webkit-text-size-adjust:100%!important;text-size-adjust:100%!important}
+html.vp-laptop body{position:relative;min-height:100vh}
+html.vp-laptop #side{position:absolute!important;top:0!important;bottom:auto!important;min-height:100vh;height:auto!important;transition:none!important}
+html.vp-laptop .status-isi,html.vp-laptop #statusIsi{position:static!important}
+html.vp-laptop iframe.ktFrame{position:absolute!important}
+html.vp-laptop #modeHP{display:none!important}
+html.vp-laptop #sideMode{background:#4b3b9a!important;color:#fff!important;border-color:#4b3b9a!important;font-weight:800}
+html.vp-laptop .wm,html.vp-laptop #sideOpen,html.vp-laptop #menuBtn{display:none!important}
+html.vp-laptop *{scroll-behavior:auto!important}
+</style>
 </head>
 <body>
 <aside id="side"><div class="brand"><img id="hlogo" alt="Logo BGN"><div class="bt"><b>Laporan Ketua Tim</b><span class="bt2">Dapur Kesambi</span><small>by anton_tubagus</small></div><button type="button" id="menuBtn" aria-label="Menu">☰</button><button type="button" id="sideTog" aria-label="Sembunyikan menu" title="Sembunyikan menu">☰</button></div>
@@ -3695,7 +3742,7 @@ document.addEventListener('change', e => { const t = e.target; if (!t || t.id !=
   toast(v ? 'Folder arsip PDF disimpan' : 'Folder arsip PDF dikosongkan'); });
 
 /* TAMPILAN-LAPTOP: ganti tampilan di HP dari Pengaturan */
-document.addEventListener('change', e => { const t = e.target; if (!t || t.id !== 'atTampil') return; simpan('tampilanHP', t.value); toast('Tampilan diganti — memuat ulang…'); setTimeout(() => location.reload(), 600); });
+document.addEventListener('change', e => { const t = e.target; if (!t || t.id !== 'atTampil') return; simpan('tampilanHP', t.value); toast('Tampilan diganti — memuat ulang…'); setTimeout(() => location.replace(location.pathname + '?tampil=' + t.value + '-' + Date.now() + location.hash), 600); });
 function renderAtur(tab){
   let d = document.getElementById('aturDlg');
   if (!d){ d = document.createElement('dialog'); d.id = 'aturDlg'; d.className = 'peta petaDlg aturDlg'; document.body.appendChild(d); }
@@ -3705,7 +3752,7 @@ function renderAtur(tab){
     umum: `<div class="at-sec"><div class="at-hint">Pengaturan ini berlaku di HP ini. Sandi melindungi Pengaturan & Datasheet semua aplikasi (terbuka 10 menit setelah sandi benar).</div>
       <button type="button" class="at-btn s" id="atGantiSandi">🔑 Ganti sandi Pengaturan</button>
       <div class="at-hint">Penyimpanan data & PDF (Apps Script): ${BACKUP_URL ? 'tersambung' : 'belum disetel'}.</div>
-      <div class="at-row"><label for="atTampil">📱 Tampilan di HP</label><select id="atTampil"><option value="laptop"${(baca('tampilanHP','laptop')||'laptop') === 'laptop' ? ' selected' : ''}>Sama seperti laptop (perbesar dengan mencubit layar)</option><option value="hp"${baca('tampilanHP','laptop') === 'hp' ? ' selected' : ''}>Versi HP (huruf besar, menu ☰)</option></select></div>
+      <div class="at-row"><label for="atTampil">📱 Tampilan di HP</label><select id="atTampil"><option value="laptop"${baca('tampilanHP','hp') === 'laptop' ? ' selected' : ''}>Sama seperti laptop (zoom manual dua jari)</option><option value="hp"${(baca('tampilanHP','hp')||'hp') === 'hp' ? ' selected' : ''}>Versi HP — disarankan (huruf besar, menu di bawah)</option></select></div>
       <div class="at-row"><label for="atFolder">📁 Link folder Google Drive untuk arsip PDF</label><input id="atFolder" type="url" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://drive.google.com/drive/folders/…" value="${esc(folderPdfLink())}"></div>
       <div class="at-hint" id="atFolderInfo">${folderPdfId() ? '✅ Semua PDF (Persiapan, Pengolahan, Pemorsian, Cuci Ompreng) disimpan otomatis ke folder ini, dipisah per tim & per bulan.' : folderPdfLink() ? '⚠️ Link tidak dikenali — salin link folder dari Google Drive (…/drive/folders/…).' : 'Kosongkan untuk memakai folder arsip bawaan (ARSIP PDF PRODUKSI / LKPCO).'} PDF ikut tersimpan setiap kali laporan dibuat dan saat dibagikan ke WhatsApp.</div></div>`,
     produksi: `<div class="at-sec">${kol('produksi')}<div class="at-hint">Kosongkan untuk memakai spreadsheet DATA PENELITIAN GIZI otomatis${A && A.url ? ' (sudah terdeteksi)' : ' (muncul setelah Apps Script terbaru dipasang)'}.</div>
@@ -3869,5 +3916,170 @@ function pasang(){var acu=document.getElementById('sideBaru')||document.getEleme
     else if(k==='produksi')window.lihatSemuaFoto();else toast('Foto aplikasi ini dilihat langsung di halamannya');};
   acu.parentNode.insertBefore(b,acu);}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(pasang,0);});else setTimeout(pasang,0);})();</script>
+<style>/* HP-SHELL: kerangka khusus HP — bar atas (tim + kemajuan), menu bawah, tombol Berikutnya, lembar Pilih tim */
+#hpTop,#hpNav,#hpNext,#hpSheet{display:none}
+html.hp-shell #side,html.hp-shell #menuBtn,html.hp-shell #sideOpen,html.hp-shell #statusIsi,html.hp-shell .wm,html.hp-shell #ktAkun{display:none!important}
+html.hp-shell body{padding-top:var(--hpT,100px)!important;padding-bottom:calc(var(--hpB,68px) + 74px)!important}
+html.hp-shell main.wrap{margin:0!important;padding:12px 12px 20px!important;max-width:none!important;width:auto!important}
+html.hp-shell iframe.ktFrame.on{position:fixed!important;left:0!important;width:100%!important;top:var(--hpT,100px)!important;height:calc(100% - var(--hpT,100px) - var(--hpB,68px))!important}
+html.hp-shell.hp-next iframe.ktFrame.on{height:calc(100% - var(--hpT,100px) - var(--hpB,68px) - 66px)!important}
+html.hp-shell #hpTop{display:block;position:fixed;top:0;left:0;right:0;z-index:950;background:var(--side,#e3f5ec);border-bottom:1px solid var(--side-line,#cdebdc);padding:calc(8px + env(safe-area-inset-top)) 14px 10px}
+#hpTop .r1{display:flex;align-items:center;gap:10px}
+#hpTop img{width:34px;height:34px;border-radius:50%;flex:none}
+#hpTop .tt{flex:1;min-width:0}
+#hpTop .tt b{display:block;font-size:15.5px;line-height:1.15;color:var(--ink,#2f2a44);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hpTop .tt small{display:block;font-size:12.5px;font-weight:700;color:var(--brand-deep,#1d5b40);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hpTop .gt{flex:none;border:1px solid var(--side-line,#cdebdc);background:var(--card,#fff);color:var(--brand-deep,#1d5b40);border-radius:999px;padding:8px 12px;font:700 13px inherit;font-family:inherit;cursor:pointer;min-height:38px}
+#hpTop .pg{display:flex;gap:4px;margin-top:9px}
+#hpTop .pg span{flex:1;height:6px;border-radius:9px;background:#cdebdc}
+#hpTop .pg span.ok{background:#2f8f6b}#hpTop .pg span.sb{background:#f1d28a}#hpTop .pg span.on{background:#4b3b9a}
+#hpTop .pl{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted,#6b6585);margin-top:5px}
+#hpTop .pl span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hpTop.tanpa-pg .pg,#hpTop.tanpa-pg .pl{display:none}
+html.hp-shell #hpNav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:950;background:var(--card,#fff);border-top:1px solid var(--line,#e7e1ee);padding:6px 4px calc(6px + env(safe-area-inset-bottom));justify-content:space-around;align-items:flex-end}
+#hpNav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:none;color:var(--muted,#6b6585);font:700 11.5px inherit;font-family:inherit;padding:4px 2px;cursor:pointer;min-height:50px;justify-content:center}
+#hpNav button i{font-style:normal;font-size:20px;line-height:1}
+#hpNav button.on{color:#4b3b9a}
+#hpNav button.pdf{flex:none;width:82px;background:#2f8f6b;color:#fff;border-radius:16px;margin-top:-20px;min-height:58px;box-shadow:0 6px 16px rgba(47,143,107,.4)}
+html.hp-shell.hp-next #hpNext{display:flex}
+#hpNext{position:fixed;left:12px;right:12px;bottom:calc(var(--hpB,68px) + 8px);z-index:940;height:52px;border:0;border-radius:14px;background:#4b3b9a;color:#fff;font:800 15.5px inherit;font-family:inherit;align-items:center;justify-content:center;gap:8px;box-shadow:0 6px 18px rgba(75,59,154,.35);cursor:pointer;padding:0 14px}
+#hpNext.selesai{background:#2f8f6b}
+#hpNext span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.hp-shell.hp-ketik #hpNav,html.hp-shell.hp-ketik #hpNext{display:none!important}
+html.hp-shell.hp-ketik body{padding-bottom:20px!important}
+html.hp-shell.hp-ketik iframe.ktFrame.on{height:calc(100% - var(--hpT,100px))!important}
+#hpSheet{position:fixed;inset:0;z-index:2147483000;background:rgba(30,20,60,.45);align-items:flex-end}
+#hpSheet.on{display:flex}
+#hpSheet .sh{background:var(--card,#fff);width:100%;max-height:85%;overflow:auto;border-radius:24px 24px 0 0;padding:10px 14px calc(18px + env(safe-area-inset-bottom))}
+#hpSheet .grab{width:44px;height:5px;border-radius:9px;background:#d9d4e6;margin:0 auto 10px}
+#hpSheet b.t{display:block;font-size:16px;color:#4b3b9a;margin:0 2px 10px}
+#hpSheet .tm{display:flex;align-items:center;gap:12px;width:100%;padding:11px 12px;border-radius:14px;border:1px solid var(--line,#e7e1ee);background:var(--card,#fff);margin-bottom:8px;text-align:left;font-family:inherit;color:inherit;cursor:pointer}
+#hpSheet .tm i{font-style:normal;width:38px;height:38px;border-radius:12px;background:var(--side,#e3f5ec);display:flex;align-items:center;justify-content:center;font-size:18px;flex:none}
+#hpSheet .tm div{flex:1;min-width:0}#hpSheet .tm div b{display:block;font-size:15px}#hpSheet .tm div small{font-size:12px;color:var(--muted,#6b6585)}
+#hpSheet .tm.on{border:2px solid #4b3b9a;background:#faf8ff}
+#hpSheet .tm em{font-style:normal;font-size:11.5px;font-weight:700;border-radius:999px;padding:3px 9px;flex:none}
+#hpSheet .tm em.ok{background:#e3f7ee;color:#1d5b40}#hpSheet .tm em.sb{background:#fff4e0;color:#a15c07}#hpSheet .tm em.nol{background:#f1eef8;color:#6b6585}
+html.tema-gelap #hpTop{background:var(--side,#191919)}html.tema-gelap #hpSheet .tm.on{background:var(--card2,#202020)}
+</style>
+<div id="hpTop" class="tanpa-pg"><div class="r1"><img id="hpLogo" alt=""><div class="tt"><b>Laporan Ketua Tim</b><small id="hpTim">Tim Persiapan</small></div><button type="button" class="gt" id="hpGanti">Ganti tim ▾</button></div><div class="pg" id="hpPg"></div><div class="pl"><span id="hpKet"></span><span id="hpKanan"></span></div></div>
+<button type="button" id="hpNext"><span id="hpNextT">Berikutnya →</span></button>
+<nav id="hpNav" aria-label="Menu utama"><button type="button" data-hp="isi" class="on"><i>📝</i>Isi</button><button type="button" data-hp="foto"><i>🖼</i>Foto</button><button type="button" data-hp="lapor" class="pdf"><i>📄</i>Laporan</button><button type="button" data-hp="tim"><i>👥</i>Tim</button><button type="button" data-hp="atur"><i>⚙</i>Atur</button></nav>
+<div id="hpSheet" role="dialog" aria-modal="true" aria-label="Pilih tim"><div class="sh"><div class="grab"></div><b class="t">Pilih tim</b><div id="hpTimList"></div></div></div>
+<script>(function(){/* HP-SHELL */
+var root=document.documentElement,$i=function(id){return document.getElementById(id);};
+var IKON={persiapan:'🔪',pengolahan:'🍳',pemorsian:'🍽',"cuci-ompreng":'🧽',driver:'🚚',kebersihan:'🧹'};
+function hp(){return window.innerWidth<900&&!root.classList.contains('vp-laptop');}
+function appK(){try{return appKini();}catch(e){return 'produksi';}}
+function docAktif(){var k=appK();if(k==='produksi')return document;try{return appFrame[k].contentDocument;}catch(e){return null;}}
+function nmSub(el){var sp=el.querySelector('span')||el,sm=sp.querySelector('small');var nm=[].slice.call(sp.childNodes).filter(function(n){return n.nodeType===3;}).map(function(n){return n.textContent;}).join(' ').trim()||sp.textContent.trim();return [nm,sm?sm.textContent.trim():''];}
+function timAktifNama(){var k=appK();if(k!=='produksi'){try{return 'Tim '+APP_NAMA[k];}catch(e){return k;}}
+  var b=document.querySelector('#side .seg button[aria-pressed="true"]');return b?'Tim '+nmSub(b)[0]:'Laporan';}
+function teksChip(c){var t=c.cloneNode(true);[].slice.call(t.querySelectorAll('small,b')).forEach(function(x){x.remove();});return t.textContent.trim();}
+function tampilSelesai(d){var x=d&&d.getElementById('doneBox');return !!(x&&!x.classList.contains('hide'));}
+var nextChip=null;
+function segar(){if(!hp())return;var k=appK(),d=docAktif();$i('hpTim').textContent=timAktifNama();
+  var C=d?[].slice.call(d.querySelectorAll('.si-chip')):[];var top=$i('hpTop');
+  [].slice.call(document.querySelectorAll('#hpNav button')).forEach(function(b){b.classList.toggle('on',b.dataset.hp==='isi');});
+  if(!C.length||tampilSelesai(d)){top.classList.add('tanpa-pg');root.classList.remove('hp-next');nextChip=null;ukur();return;}
+  top.classList.remove('tanpa-pg');
+  var idx=C.findIndex(function(c){return !c.classList.contains('si-ok');});nextChip=idx>=0?C[idx]:null;
+  $i('hpPg').innerHTML=C.map(function(c,i){return '<span class="'+(c.classList.contains('si-ok')?'ok':i===idx?'on':c.classList.contains('si-sebagian')?'sb':'')+'"></span>';}).join('');
+  var nOk=C.filter(function(c){return c.classList.contains('si-ok');}).length;
+  $i('hpKet').textContent=idx>=0?'Langkah '+(idx+1)+' dari '+C.length+' · '+teksChip(C[idx]):'Semua bagian lengkap';
+  $i('hpKanan').textContent=nOk+' / '+C.length+' lengkap';
+  var n=$i('hpNext');n.classList.toggle('selesai',idx<0);$i('hpNextT').textContent=idx>=0?'Berikutnya: '+teksChip(C[idx])+' →':'Semua lengkap · Buat laporan 📄';
+  root.classList.add('hp-next');ukur();}
+function ukur(){var t=$i('hpTop'),b=$i('hpNav');if(t)root.style.setProperty('--hpT',t.offsetHeight+'px');if(b)root.style.setProperty('--hpB',b.offsetHeight+'px');}
+function lapor(){var k=appK(),d=docAktif();
+  if(k==='produksi'||k==='cuci-ompreng'){var s=$i('sideBuat');if(s)s.click();return;}
+  if(!d)return;if(k==='driver'){var p=d.getElementById('pdfH');if(p){p.click();return;}}
+  var b=[].slice.call(d.querySelectorAll('button')).find(function(x){return /Pratinjau|Tarik laporan|Unduh PDF/.test(x.textContent);});if(b)b.click();}
+function lompat(){if(!nextChip){lapor();return;}nextChip.click();}
+function statusTim(key){
+  if(key==='cuci-ompreng'){try{var d=appFrame[key]&&appFrame[key].contentDocument;var C=d?[].slice.call(d.querySelectorAll('.si-chip')):[];if(C.length){var ok=C.filter(function(c){return c.classList.contains('si-ok');}).length;return ok===C.length?['ok','Lengkap']:ok?['sb',(C.length-ok)+' belum']:['nol','Belum'];}}catch(e){}return null;}
+  if(key==='driver'||key==='kebersihan')return null;
+  if(appK()==='produksi'&&typeof TIMAKTIF!=='undefined'&&TIMAKTIF===key){var C2=[].slice.call(document.querySelectorAll('#statusIsi .si-chip'));if(C2.length){var o=C2.filter(function(c){return c.classList.contains('si-ok');}).length;return o===C2.length?['ok','Lengkap']:o?['sb',(C2.length-o)+' belum']:['nol','Belum'];}}
+  try{var S2=JSON.parse(localStorage.getItem('prod.draf.'+key)||'null');if(S2&&((S2.petugas||'').trim()||(S2.items||[]).some(function(r){return r&&(r.nama||'').trim();})))return ['sb','Ada isian'];}catch(e){}
+  return ['nol','Belum'];}
+function bukaSheet(){var L=[];
+  [].slice.call(document.querySelectorAll('#side .seg button[data-tim]')).forEach(function(b){var p=nmSub(b);L.push({key:b.dataset.tim,nm:p[0],sub:p[1],prod:true});});
+  [].slice.call(document.querySelectorAll('#side nav a[href], #side .kt-seg a[href]')).forEach(function(a){var k=(a.getAttribute('href').match(/(cuci-ompreng|driver|kebersihan)/)||[])[1];if(!k||L.some(function(x){return x.key===k;}))return;var p=nmSub(a);L.push({key:k,nm:p[0],sub:p[1]});});
+  var aktif=appK()==='produksi'?(typeof TIMAKTIF!=='undefined'?TIMAKTIF:''):appK();
+  $i('hpTimList').innerHTML=L.map(function(t){var s=statusTim(t.key);return '<button type="button" class="tm'+(t.key===aktif?' on':'')+'" data-hptim="'+t.key+'"'+(t.prod?' data-prod="1"':'')+'><i>'+(IKON[t.key]||'•')+'</i><div><b>'+t.nm+'</b><small>'+t.sub+'</small></div>'+(s?'<em class="'+s[0]+'">'+s[1]+'</em>':'')+'</button>';}).join('');
+  $i('hpSheet').classList.add('on');}
+document.addEventListener('click',function(e){var t=e.target;
+  if(t.id==='hpSheet'){t.classList.remove('on');return;}
+  var tm=t.closest&&t.closest('[data-hptim]');if(tm){$i('hpSheet').classList.remove('on');var k=tm.dataset.hptim;
+    if(tm.dataset.prod){var b=document.querySelector('#side .seg button[data-tim="'+k+'"]');if(b)b.click();try{if(appK()!=='produksi')tutupCuci();}catch(x){}}else{try{bukaApp(k);}catch(x){}}
+    window.scrollTo(0,0);setTimeout(segar,300);return;}
+  if(t.closest&&t.closest('#hpGanti')){bukaSheet();return;}
+  if(t.closest&&t.closest('#hpNext')){lompat();return;}
+  var n=t.closest&&t.closest('#hpNav button');if(!n)return;var a=n.dataset.hp;
+  if(a==='isi'){var d=docAktif();try{(d.defaultView||window).scrollTo({top:0,behavior:'smooth'});}catch(x){}}
+  else if(a==='foto'){var f=$i('sideFoto');if(f)f.click();}
+  else if(a==='lapor')lapor();
+  else if(a==='tim')bukaSheet();
+  else if(a==='atur'){var s=$i('aturBtn');if(s)s.click();}});
+/* saat mengetik: menu bawah & tombol Berikutnya disembunyikan supaya tidak menutupi kolom di atas keyboard */
+function ketik(on){root.classList.toggle('hp-ketik',!!on);}
+function isian(el){return el&&/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)&&!/^(checkbox|radio|file|button|submit)$/.test(el.type||'');}
+var tk=null;function pasangDok(d){if(!d||d.__hpShell)return;d.__hpShell=1;
+  d.addEventListener('focusin',function(e){if(isian(e.target)){clearTimeout(tk);ketik(true);}},true);
+  d.addEventListener('focusout',function(){clearTimeout(tk);tk=setTimeout(function(){var a=d.activeElement;if(!isian(a))ketik(false);},150);},true);
+  d.addEventListener('input',function(){setTimeout(segar,60);},true);d.addEventListener('click',function(){setTimeout(segar,120);},true);}
+function terap(){var on=hp();root.classList.toggle('hp-shell',on);if(!on){root.classList.remove('hp-next','hp-ketik');return;}
+  var lg=document.querySelector('#side .brand img, #side img');if(lg&&!$i('hpLogo').src)$i('hpLogo').src=lg.src;
+  pasangDok(document);try{Object.keys(appFrame).forEach(function(k){var f=appFrame[k];if(f.contentDocument&&f.contentDocument.readyState==='complete')pasangDok(f.contentDocument);});}catch(e){}
+  segar();}
+window.addEventListener('resize',terap);window.addEventListener('orientationchange',function(){setTimeout(terap,300);});
+if(typeof bukaApp==='function'){var _b=bukaApp;bukaApp=function(){var r=_b.apply(this,arguments);setTimeout(terap,100);setTimeout(terap,900);return r;};}
+setInterval(terap,1500);
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(terap,50);});else setTimeout(terap,50);})();</script>
+<script>(function(){/* HP-ENTER: di HP, tombol Enter/"Lanjut" di keyboard pindah ke kotak isian berikutnya; tandai kolom angka */
+function hp(){return window.innerWidth<900;}
+function bisa(el){return el&&!el.disabled&&!el.readOnly&&el.offsetParent!==null&&/^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName)&&!/^(hidden|file|checkbox|radio|button|submit|range|color)$/.test(el.type||'');}
+document.addEventListener('keydown',function(e){if(!hp()||e.key!=='Enter'||e.defaultPrevented||e.isComposing)return;var t=e.target;if(!bisa(t)||t.tagName==='TEXTAREA'||t.tagName==='SELECT')return;
+  setTimeout(function(){if(document.activeElement!==t)return;var L=[].slice.call(document.querySelectorAll('input,select,textarea')).filter(bisa);var i=L.indexOf(t);var n=L[i+1];if(n){n.focus();try{n.scrollIntoView({block:'center',behavior:'smooth'});}catch(x){}}else t.blur();},0);});
+function tandai(){if(!hp())return;[].slice.call(document.querySelectorAll('input:not([enterkeyhint])')).forEach(function(i){if(!/^(hidden|file|checkbox|radio)$/.test(i.type))i.setAttribute('enterkeyhint','next');});}
+setInterval(tandai,2000);if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',tandai);else tandai();
+/* di dalam aplikasi utama versi HP: sembunyikan bar status bawaan (kemajuan sudah tampil di bar atas) */
+try{if(window.parent!==window&&window.parent.document.documentElement.classList.contains('hp-shell'))document.documentElement.classList.add('hp-dalam');}catch(e){}
+setInterval(function(){try{if(window.parent!==window)document.documentElement.classList.toggle('hp-dalam',window.parent.document.documentElement.classList.contains('hp-shell'));}catch(e){}},1500);
+/* DESKTOP-STATIS: induk dalam mode desktop -> gaya HP di bingkai dimatikan supaya susunan tetap seperti laptop */
+function modeInduk(){var lap=false;try{lap=window.parent!==window&&window.parent.document.documentElement.classList.contains('vp-laptop');}catch(e){}
+  [].slice.call(document.querySelectorAll('style')).forEach(function(st){var t=st.textContent.slice(0,40);if(/\/\* HP-(FORM|DK)/.test(t))st.media=lap?'not all':'';});
+  document.documentElement.classList.toggle('kt-laptop',lap);}
+modeInduk();setInterval(modeInduk,1500);
+})();</script>
+<style>html.hp-dalam .status-isi{display:none!important}html.hp-dalam body{padding-bottom:24px}</style>
+<style>/* MODE-TAMPILAN: tombol cepat ganti Desktop <-> HP (khusus layar HP) */
+#hpMode{flex:none;width:40px;height:38px;border-radius:12px;border:1px solid var(--side-line,#cdebdc);background:var(--card,#fff);font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+#modeHP{display:none}
+html.vp-laptop #modeHP{display:flex;position:fixed;right:24px;bottom:24px;z-index:960;align-items:center;gap:14px;border:0;border-radius:40px;padding:22px 40px;background:#4b3b9a;color:#fff;font:800 40px/1 inherit;font-family:inherit;box-shadow:0 10px 30px rgba(75,59,154,.4);cursor:pointer}
+#modeDlg{position:fixed;inset:0;z-index:2147483100;background:rgba(30,20,60,.45);display:none;align-items:flex-end}
+#modeDlg.on{display:flex}
+#modeDlg .sh{background:var(--card,#fff);width:100%;border-radius:24px 24px 0 0;padding:12px 16px calc(20px + env(safe-area-inset-bottom))}
+#modeDlg b.t{display:block;font-size:16px;color:#4b3b9a;margin:4px 2px 12px}
+#modeDlg button.op{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:14px;border-radius:14px;border:1px solid var(--line,#e7e1ee);background:var(--card,#fff);margin-bottom:8px;font-family:inherit;color:inherit;cursor:pointer}
+#modeDlg button.op i{font-style:normal;font-size:24px}#modeDlg button.op b{display:block;font-size:15px}#modeDlg button.op small{font-size:12.5px;color:var(--muted,#6b6585)}
+#modeDlg button.op.on{border:2px solid #4b3b9a;background:#faf8ff}
+</style>
+<button type="button" id="modeHP" title="Kembali ke tampilan HP">📱 Tampilan HP</button>
+<div id="modeDlg" role="dialog" aria-modal="true" aria-label="Pilih tampilan"><div class="sh"><b class="t">Pilih tampilan</b>
+<button type="button" class="op" data-mode="hp"><i>📱</i><div><b>Versi HP</b><small>Huruf besar, menu di bawah — disarankan untuk HP</small></div></button>
+<button type="button" class="op" data-mode="laptop"><i>🖥</i><div><b>Versi desktop</b><small>Sama seperti di laptop; perbesar dengan dua jari</small></div></button></div></div>
+<script>(function(){/* MODE-TAMPILAN */
+function simpanMode(m){try{localStorage.setItem('prod.tampilanHP',JSON.stringify(m));}catch(e){}var u=location.pathname+'?tampil='+m+'-'+Date.now()+location.hash;location.replace(u);}
+try{if(/[?&]tampil=/.test(location.search))history.replaceState(null,'',location.pathname+location.hash);}catch(e){}
+function modeKini(){try{return JSON.parse(localStorage.getItem('prod.tampilanHP')||'"hp"')||'hp';}catch(e){return 'hp';}}
+function pasang(){var r=document.querySelector('#hpTop .r1'),g=document.getElementById('hpGanti');if(r&&g&&!document.getElementById('hpMode')){var b=document.createElement('button');b.type='button';b.id='hpMode';b.title='Ganti tampilan (HP / desktop)';b.textContent='🖥';r.insertBefore(b,g);}
+  var acu=document.getElementById('temaBtn');if(acu&&!document.getElementById('sideMode')&&document.documentElement.classList.contains('vp-laptop')){var s=document.createElement('button');s.className='xbtn';s.id='sideMode';s.type='button';s.innerHTML='<svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg><span>Tampilan HP</span>';acu.parentNode.insertBefore(s,acu);}}
+document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('#hpMode,#modeHP,#sideMode,[data-mode],#modeDlg');if(!t)return;
+  if(t.id==='modeHP'||t.id==='sideMode'){simpanMode('hp');return;}
+  var d=document.getElementById('modeDlg');
+  if(t.id==='hpMode'){[].slice.call(d.querySelectorAll('[data-mode]')).forEach(function(x){x.classList.toggle('on',x.dataset.mode===modeKini());});d.classList.add('on');return;}
+  if(t.dataset&&t.dataset.mode){d.classList.remove('on');if(t.dataset.mode!==modeKini())simpanMode(t.dataset.mode);return;}
+  if(t.id==='modeDlg'&&e.target===t)d.classList.remove('on');});
+setInterval(pasang,1500);if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',pasang);else setTimeout(pasang,100);})();</script>
 </body>
 </html>

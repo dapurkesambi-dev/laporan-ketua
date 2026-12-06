@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><script>/* TAMPILAN-LAPTOP: di HP tampil sama seperti laptop (lebar 1100 px), posisi statis. Zoom hanya manual dengan dua jari (tidak ada zoom otomatis). Ubah di Pengaturan > Umum. */(function(){var v='laptop';try{v=JSON.parse(localStorage.getItem('prod.tampilanHP')||'"laptop"')||'laptop';}catch(e){}if(window.parent!==window)return;if(!(v==='laptop'&&Math.min(screen.width,screen.height)<900))return;var m=document.querySelector('meta[name=viewport]');if(!m)return;document.documentElement.classList.add('vp-laptop');function atur(){var lw=matchMedia('(orientation: landscape)').matches?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height);var sc=(lw/1100).toFixed(4);m.setAttribute('content','width=1100, initial-scale='+sc+', minimum-scale='+sc+', maximum-scale=3, user-scalable=yes, viewport-fit=cover');}atur();window.addEventListener('orientationchange',function(){setTimeout(atur,200);});})();</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><script>/* TAMPILAN-LAPTOP: di HP tampil sama seperti laptop (lebar 1100 px), posisi statis. Zoom hanya manual dengan dua jari (tidak ada zoom otomatis). Ubah di Pengaturan > Umum. */(function(){var v='hp';try{v=JSON.parse(localStorage.getItem('prod.tampilanHP')||'"hp"')||'hp';}catch(e){}if(window.parent!==window)return;if(!(v==='laptop'&&Math.min(screen.width,screen.height)<900))return;var m=document.querySelector('meta[name=viewport]');if(!m)return;document.documentElement.classList.add('vp-laptop');function atur(){var lw=matchMedia('(orientation: landscape)').matches?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height);var sc=(lw/1100).toFixed(4);m.setAttribute('content','width=1100, initial-scale='+sc+', minimum-scale='+sc+', maximum-scale=3, user-scalable=yes, viewport-fit=cover');}atur();window.addEventListener('orientationchange',function(){setTimeout(atur,200);});})();</script>
 
 <title>Laporan Tim Cuci Ompreng — Dapur Kesambi</title>
 <meta name="description" content="Laporan harian sisa makanan & cuci ompreng — SPPG Dapur Kesambi">
@@ -1014,6 +1014,53 @@ html.tema-gelap .lipat-ring .ok{background:#163a2c;color:#8ee0b8}
 @media(max-width:700px){.idcard .idtab th{font-size:12.5px!important;line-height:1.2}}
 </style>
 <style>/* TANPA-DOCK: tombol "Buat Laporan" melayang di bawah dihapus; buat laporan lewat menu samping */#dock{display:none!important}</style>
+<style>/* HP-FORM: tampilan khusus HP (layar < 900 px) — tanpa zoom, kotak setinggi jempol, satu kolom */
+html,body{-webkit-text-size-adjust:100%!important;text-size-adjust:100%!important}
+@media (max-width: 899px){
+  html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]),select,textarea{font-size:16px!important}
+  input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]),select{min-height:44px}
+  textarea{min-height:88px}
+  button,.btn,.xbtn{min-height:40px}
+  .card{border-radius:18px!important}
+  .card>h2,.card .toggle h2{font-size:16px!important;padding:12px 14px!important}
+  /* Identitas: label di atas, kotak di bawah */
+  .idcard .idtab{max-width:none!important;border:0!important}
+  .idcard .idtab tbody{display:grid!important;grid-template-columns:1fr!important;gap:0}
+  .idcard .idtab th{background:transparent!important;border:0!important;min-height:0!important;padding:10px 14px 4px!important;font-size:13.5px!important;color:var(--lavd,#4b3b9a)}
+  .idcard .idtab td{border:0!important;min-height:0!important;padding:0 14px 4px!important;background:transparent!important}
+  .idcard .idtab td input,.idcard .idtab td select,.idcard .idtab td .ro{height:46px!important;min-height:46px!important;border:1.5px solid #d9cff7!important;border-radius:12px!important;padding:0 14px!important;background:#fff!important;font-size:16px!important}
+  html.tema-gelap .idcard .idtab td input,html.tema-gelap .idcard .idtab td select{background:var(--card2,#202020)!important;border-color:var(--line2,#3a3a3a)!important}
+  .idcard .idtab td input:focus{border:2px solid #2563eb!important;background:#eef4ff!important}
+  .idcard .ttdw{min-height:46px}
+  .idcard .timbox{max-width:none!important}
+  .idcard .timbox .wlr,.idcard .timbox .tmr{flex-wrap:wrap}
+  /* Cuci Ompreng: tabel kategori jadi kartu per kategori */
+  .kt-wrap{overflow:visible!important}
+  .kt-tab,.kt-tab tbody{display:block!important;width:100%!important;min-width:0!important}
+  .kt-tab thead{display:none!important}
+  .kt-tab tr.sj-row{display:grid!important;grid-template-columns:1fr 1fr;gap:6px 10px;padding:12px 12px;border-top:1px solid var(--line,#e7e1ee)}
+  .kt-tab tr.sj-row td{display:block;border:0!important;padding:0!important;text-align:left!important;background:transparent!important}
+  .kt-tab tr.sj-row td.l{grid-column:1/-1}
+  .kt-tab tr.sj-row td[data-lbl]::before{content:attr(data-lbl);display:block;font-size:11.5px;font-weight:700;color:var(--muted,#6b6585);margin-bottom:3px}
+  .kt-tab tr.sj-row td[data-lbl^="Hasil"]{grid-column:1/-1}
+  .kt-tab tr.sj-row td .u input{height:44px}
+  .kt-tab tr.sj-row td.sk,.kt-tab tr.sj-row td.pc{font-size:16px;font-weight:800}
+  .kt-tab tfoot{display:block}.kt-tab tfoot tr{display:flex;gap:12px;padding:10px 12px;font-weight:800}
+  .kt-tab tfoot td{border:0!important;padding:0!important}.kt-tab tfoot td:empty{display:none}
+}
+</style>
+<style>/* DESKTOP-STATIS: mode desktop di HP — seluruh halaman ikut membesar/mengecil bersama saat dicubit; tidak ada bagian yang melayang, berpindah, atau berubah ukuran huruf */
+html,body{-webkit-text-size-adjust:100%!important;text-size-adjust:100%!important}
+html.vp-laptop body{position:relative;min-height:100vh}
+html.vp-laptop #side{position:absolute!important;top:0!important;bottom:auto!important;min-height:100vh;height:auto!important;transition:none!important}
+html.vp-laptop .status-isi,html.vp-laptop #statusIsi{position:static!important}
+html.vp-laptop iframe.ktFrame{position:absolute!important}
+html.vp-laptop #modeHP{display:none!important}
+html.vp-laptop #sideMode{background:#4b3b9a!important;color:#fff!important;border-color:#4b3b9a!important;font-weight:800}
+html.vp-laptop .wm,html.vp-laptop #sideOpen,html.vp-laptop #menuBtn{display:none!important}
+html.vp-laptop *{scroll-behavior:auto!important}
+</style>
 <style>/* ===== LKPCO-V2: komponen khusus Cuci Ompreng (di atas tema Laporan Ketua Tim) ===== */
 #lockScreen{max-width:380px;margin:12vh auto;padding:20px;text-align:center}
 .idcard .tgbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 12px 10px}
@@ -1498,6 +1545,23 @@ document.addEventListener('click',function(e){var im=e.target.closest&&e.target.
 window.lihatSemuaFoto=function(){daftar=[].slice.call(document.querySelectorAll(SEL_TH));if(!daftar.length){alert('Belum ada foto yang dimasukkan.');return;}
   var v=lihat();el('fgStrip').innerHTML=daftar.map(function(x,j){return '<img data-i="'+j+'" src="'+x.src+'" alt="">';}).join('');v.hidden=false;tampil(0);};
 })();</script>
+<script>(function(){/* HP-ENTER: di HP, tombol Enter/"Lanjut" di keyboard pindah ke kotak isian berikutnya; tandai kolom angka */
+function hp(){return window.innerWidth<900;}
+function bisa(el){return el&&!el.disabled&&!el.readOnly&&el.offsetParent!==null&&/^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName)&&!/^(hidden|file|checkbox|radio|button|submit|range|color)$/.test(el.type||'');}
+document.addEventListener('keydown',function(e){if(!hp()||e.key!=='Enter'||e.defaultPrevented||e.isComposing)return;var t=e.target;if(!bisa(t)||t.tagName==='TEXTAREA'||t.tagName==='SELECT')return;
+  setTimeout(function(){if(document.activeElement!==t)return;var L=[].slice.call(document.querySelectorAll('input,select,textarea')).filter(bisa);var i=L.indexOf(t);var n=L[i+1];if(n){n.focus();try{n.scrollIntoView({block:'center',behavior:'smooth'});}catch(x){}}else t.blur();},0);});
+function tandai(){if(!hp())return;[].slice.call(document.querySelectorAll('input:not([enterkeyhint])')).forEach(function(i){if(!/^(hidden|file|checkbox|radio)$/.test(i.type))i.setAttribute('enterkeyhint','next');});}
+setInterval(tandai,2000);if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',tandai);else tandai();
+/* di dalam aplikasi utama versi HP: sembunyikan bar status bawaan (kemajuan sudah tampil di bar atas) */
+try{if(window.parent!==window&&window.parent.document.documentElement.classList.contains('hp-shell'))document.documentElement.classList.add('hp-dalam');}catch(e){}
+setInterval(function(){try{if(window.parent!==window)document.documentElement.classList.toggle('hp-dalam',window.parent.document.documentElement.classList.contains('hp-shell'));}catch(e){}},1500);
+/* DESKTOP-STATIS: induk dalam mode desktop -> gaya HP di bingkai dimatikan supaya susunan tetap seperti laptop */
+function modeInduk(){var lap=false;try{lap=window.parent!==window&&window.parent.document.documentElement.classList.contains('vp-laptop');}catch(e){}
+  [].slice.call(document.querySelectorAll('style')).forEach(function(st){var t=st.textContent.slice(0,40);if(/\/\* HP-(FORM|DK)/.test(t))st.media=lap?'not all':'';});
+  document.documentElement.classList.toggle('kt-laptop',lap);}
+modeInduk();setInterval(modeInduk,1500);
+})();</script>
+<style>html.hp-dalam .status-isi{display:none!important}html.hp-dalam body{padding-bottom:24px}</style>
 <div class="dock" id="dock"><div class="in"><button class="btn p" id="btnKirim" type="button">Buat Laporan</button></div></div>
 <div class="wm" aria-hidden="true">anton_tubagus</div><button type="button" id="sideOpen" aria-label="Tampilkan menu">☰</button>
 </div>
