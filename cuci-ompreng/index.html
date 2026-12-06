@@ -2,7 +2,21 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><script>/* TAMPILAN-LAPTOP: di HP tampil sama seperti laptop (lebar 1100 px), posisi statis. Zoom hanya manual dengan dua jari (tidak ada zoom otomatis). Ubah di Pengaturan > Umum. */(function(){var v='hp';try{v=JSON.parse(localStorage.getItem('prod.tampilanHP')||'"hp"')||'hp';}catch(e){}if(window.parent!==window)return;if(!(v==='laptop'&&Math.min(screen.width,screen.height)<900))return;var m=document.querySelector('meta[name=viewport]');if(!m)return;document.documentElement.classList.add('vp-laptop');function atur(){var lw=matchMedia('(orientation: landscape)').matches?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height);var sc=(lw/1100).toFixed(4);m.setAttribute('content','width=1100, initial-scale='+sc+', minimum-scale='+sc+', maximum-scale=3, user-scalable=yes, viewport-fit=cover');}atur();window.addEventListener('orientationchange',function(){setTimeout(atur,200);});})();</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><script>/* TAMPILAN-LAPTOP: di HP tampil sama seperti laptop (lebar 1100 px), posisi statis. Zoom hanya manual dengan dua jari; saat kolom diketuk, browser TIDAK boleh memperbesar sendiri dan keyboard tidak mengubah susunan. Ubah di Pengaturan > Umum. */(function(){var v='hp';try{v=JSON.parse(localStorage.getItem('prod.tampilanHP')||'"hp"')||'hp';}catch(e){}if(window.parent!==window)return;if(!(v==='laptop'&&Math.min(screen.width,screen.height)<900))return;var m=document.querySelector('meta[name=viewport]');if(!m)return;document.documentElement.classList.add('vp-laptop');
+var sc=1,kunci=false;
+function dasar(){var lw=matchMedia('(orientation: landscape)').matches?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height);sc=+(lw/1100).toFixed(4);}
+function tulis(mx,bisa){m.setAttribute('content','width=1100, initial-scale='+sc+', minimum-scale='+sc+', maximum-scale='+mx+', user-scalable='+(bisa?'yes':'no')+', viewport-fit=cover, interactive-widget=overlays-content');}
+function atur(){dasar();tulis(3,true);}
+/* saat kolom disentuh: kunci zoom di tingkat sekarang supaya browser tidak memperbesar sendiri */
+function isian(el){return el&&(el.tagName==='TEXTAREA'||el.tagName==='SELECT'||(el.tagName==='INPUT'&&!/^(checkbox|radio|file|button|submit|range|color|hidden)$/.test(el.type||'')));}
+function kunciSekarang(){if(kunci)return;kunci=true;var vv=window.visualViewport,cur=vv&&vv.width?+(sc*1100/vv.width).toFixed(4):sc;if(!(cur>=sc))cur=sc;if(cur>3)cur=3;tulis(cur,false);}
+var tl=null;function lepas(){clearTimeout(tl);tl=setTimeout(function(){var a=document.activeElement;try{if(a&&a.tagName==='IFRAME'&&a.contentDocument)a=a.contentDocument.activeElement;}catch(e){}if(isian(a))return;kunci=false;tulis(3,true);},400);}
+function ikat(d){if(!d||d.__vpKunci)return;d.__vpKunci=1;
+  d.addEventListener('touchstart',function(e){if(isian(e.target)||(e.target.closest&&e.target.closest('label')&&isian((e.target.closest('label')||{}).control)))kunciSekarang();},{capture:true,passive:true});
+  d.addEventListener('focusin',function(e){if(isian(e.target)){clearTimeout(tl);kunciSekarang();}},true);
+  d.addEventListener('focusout',lepas,true);}
+atur();ikat(document);setInterval(function(){[].slice.call(document.querySelectorAll('iframe')).forEach(function(f){try{if(f.contentDocument&&f.contentDocument.readyState!=='loading')ikat(f.contentDocument);}catch(e){}});},1000);
+window.addEventListener('orientationchange',function(){setTimeout(function(){dasar();if(!kunci)tulis(3,true);},300);});})();</script>
 
 <title>Laporan Tim Cuci Ompreng — Dapur Kesambi</title>
 <meta name="description" content="Laporan harian sisa makanan & cuci ompreng — SPPG Dapur Kesambi">
