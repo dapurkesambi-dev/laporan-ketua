@@ -2,7 +2,12 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><script>/* TAMPILAN-LAPTOP: di HP tampil sama seperti laptop (lebar 1100 px), posisi statis. Zoom hanya manual dengan dua jari; saat kolom diketuk, browser TIDAK boleh memperbesar sendiri dan keyboard tidak mengubah susunan. Ubah di Pengaturan > Umum. */(function(){var v='hp';try{v=JSON.parse(localStorage.getItem('prod.tampilanHP')||'"hp"')||'hp';}catch(e){}if(window.parent!==window)return;if(!(v==='laptop'&&Math.min(screen.width,screen.height)<900))return;var m=document.querySelector('meta[name=viewport]');if(!m)return;document.documentElement.classList.add('vp-laptop');
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><script>/* TAMPILAN-LAPTOP: di HP tampil sama seperti laptop (lebar 1100 px), posisi statis. Zoom hanya manual dengan dua jari; saat kolom diketuk, browser TIDAK boleh memperbesar sendiri dan keyboard tidak mengubah susunan. Ubah di Pengaturan > Umum. */(function(){var v='hp';try{v=JSON.parse(localStorage.getItem('prod.tampilanHP')||'"hp"')||'hp';}catch(e){}if(window.parent!==window)return;if(!(v==='laptop'&&Math.min(screen.width,screen.height)<900)){
+  /* HP-TANPA-ZOOM-FOKUS: di iPhone/iPad, Safari memperbesar halaman sendiri saat kolom diketuk. maximum-scale=1 mencegahnya; zoom dua jari tetap bisa (Safari mengabaikannya untuk cubitan). */
+  var ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  var mm=document.querySelector('meta[name=viewport]');
+  if(ios&&mm&&!/maximum-scale/.test(mm.content))mm.setAttribute('content',mm.content+', maximum-scale=1');
+  return;}var m=document.querySelector('meta[name=viewport]');if(!m)return;document.documentElement.classList.add('vp-laptop');
 var sc=1,kunci=false;
 function dasar(){var lw=matchMedia('(orientation: landscape)').matches?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height);sc=+(lw/1100).toFixed(4);}
 function tulis(mx,bisa){m.setAttribute('content','width=1100, initial-scale='+sc+', minimum-scale='+sc+', maximum-scale='+mx+', user-scalable='+(bisa?'yes':'no')+', viewport-fit=cover, interactive-widget=overlays-content');}
@@ -1106,6 +1111,104 @@ html,body{-webkit-text-size-adjust:100%!important;text-size-adjust:100%!importan
   html body .idsum .idubah{margin:0!important;display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 14px!important;font-size:14px!important;font-weight:800;color:var(--pri,#2f8f6b);background:var(--field,#fff);border-radius:0 0 18px 18px}
   html body .idsum .idubah::after{content:'›';font-size:18px;line-height:1}
 }
+
+/* FOTO-BANYAK: banyak foto turun ke baris berikutnya, tombol + Foto tetap terlihat */
+.sheet td.f{min-width:0}
+.sheet td.f .foto-wrap,.inpfoto .foto-wrap{min-width:0;max-width:100%;flex-wrap:wrap}
+.sheet td.f .foto-grid,.inpfoto .foto-grid{min-width:0;max-width:100%!important;flex-wrap:wrap!important}
+.inpfoto>.foto-wrap{flex:1 1 100%}
+
+/* ID-HP-BERSIH: tabel Identitas di HP tanpa garis sel (label di atas, kotak di bawah), semua kotak sama lebar */
+@media (max-width: 899px){
+  html body .idcard .idtab tbody{display:grid!important;grid-template-columns:1fr!important}
+  html body .idcard .idtab tr{display:contents!important}
+  html body .idcard .idtab th,html body .idcard .idtab td{display:block!important;width:auto!important;border:0!important;outline:0!important;box-shadow:none!important;background:transparent!important;min-height:0!important}
+  html body .idcard .idtab th{padding:12px 14px 5px!important}
+  html body .idcard .idtab th label.f,html body .idcard .idtab th .f{font-size:13.5px!important;font-weight:700!important;color:var(--lavd,#4b3b9a)!important;margin:0!important}
+  html body .idcard .idtab td{padding:0 14px 2px!important}
+  html body .idcard .idtab td>.u{display:block!important;width:100%!important}
+  html body .idcard .idtab td .u input,html body .idcard .idtab td>input{width:100%!important;max-width:none!important;padding:0 14px!important;text-align:left!important}
+  html body .idcard .idtab td .ro{display:flex!important;align-items:center;min-height:46px!important;height:auto!important;padding:8px 14px!important;line-height:1.35;border:1.5px solid #d9cff7!important;border-radius:12px!important;background:#f7f5fc!important;font-weight:700}
+  html body .idcard .idtab input[type=date]{-webkit-appearance:none;appearance:none;display:flex;align-items:center;text-align:left!important;line-height:46px}
+  html body .idcard .idtab input[type=date]::-webkit-date-and-time-value{text-align:left}
+  html body .idcard .idtab{padding-bottom:12px}
+}
+
+/* KT-KARTU-HP: kartu kategori Cuci Ompreng di HP — rapi & simetris */
+@media (max-width: 899px){
+  html body .kt-wrap{overflow:visible!important;border:0!important;padding:0!important}
+  html body .kt-tab,html body .kt-tab tbody{display:block!important;width:100%!important;min-width:0!important;border:0!important}
+  html body .kt-tab tr.sj-row{display:grid!important;grid-template-columns:1fr 1fr!important;gap:12px 12px!important;padding:14px!important;margin:0 0 12px!important;border:1.5px solid #e6dff5!important;border-radius:16px!important;background:var(--card,#fff)!important;box-shadow:0 1px 3px rgba(60,40,120,.06)}
+  html body .kt-tab tr.sj-row>td{display:flex!important;flex-direction:column;gap:6px;min-width:0;border:0!important;padding:0!important;margin:0!important;background:transparent!important;box-shadow:none!important;outline:0!important;text-align:left!important;font-size:15px}
+  html body .kt-tab tr.sj-row>td[data-lbl]::before{content:attr(data-lbl);display:block;font-size:12.5px!important;font-weight:700!important;color:var(--lavd,#4b3b9a)!important;margin:0!important;line-height:1.2}
+  html body .kt-tab tr.sj-row>td.l{grid-column:1/-1;gap:2px;padding-bottom:10px!important;border-bottom:1px dashed #e6dff5!important}
+  html body .kt-tab tr.sj-row>td.l .nm{display:flex;align-items:center;gap:8px;font-size:16.5px;font-weight:800}
+  html body .kt-tab tr.sj-row>td.l .hint{margin:0 0 0 20px!important;font-size:13px}
+  html body .kt-tab tr.sj-row>td[data-lbl^="Hasil"]{grid-column:1/-1}
+  html body .kt-tab tr.sj-row .u{position:relative;display:block!important;width:100%!important}
+  html body .kt-tab tr.sj-row .u input{width:100%!important;height:46px!important;min-height:46px!important;border:1.5px solid #d9cff7!important;border-radius:12px!important;background:#fff!important;padding:0 40px 0 14px!important;text-align:left!important;font-size:16px!important;font-weight:700;box-shadow:none!important}
+  html body .kt-tab tr.sj-row .u input:focus{border:2px solid var(--fokus,#2563eb)!important;box-shadow:0 0 0 3px rgba(37,99,235,.18)!important;background:#eef4ff!important;outline:0!important}
+  html body .kt-tab tr.sj-row .u span{display:block!important;position:absolute!important;right:14px;top:50%;transform:translateY(-50%)!important;margin:0!important;font-size:13px;font-weight:700;color:var(--muted,#6b6585);pointer-events:none}
+  html body .kt-tab tr.sj-row>td.sk,html body .kt-tab tr.sj-row>td.pc{font-size:16px!important;font-weight:800!important}
+  html body .kt-tab tr.sj-row>td.sk{justify-content:flex-start}
+  html body .kt-tab tr.sj-row>td.sk::after{content:'';display:none}
+  html body .kt-tab tr.sj-row>td.sk{--x:0}
+  html body .kt-tab tr.sj-row>td.sk{line-height:46px}
+  html body .kt-tab tr.sj-row .sisa-c{display:grid!important;grid-template-columns:1fr auto;gap:10px;align-items:center;width:100%}
+  html body .kt-tab tr.sj-row .sisa-c .ftk{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  html body .kt-tab tr.sj-row .ftk-add{height:46px!important;min-height:46px!important;border-radius:12px!important;padding:0 14px!important;display:inline-flex!important;align-items:center;gap:6px}
+  html body .kt-tab tr.sj-row>td.pc{grid-column:1/-1;flex-direction:row!important;align-items:center;justify-content:space-between;padding:10px 14px!important;border-radius:12px!important;background:#f5f2fc!important}
+  html body .kt-tab tr.sj-row>td.pc::before{font-size:13.5px!important}
+  html body .kt-tab tfoot{display:block}
+}
+@media (max-width: 899px){
+  html body .kt-tab tr.sj-row .u,html body .kt-tab tr.sj-row .u:focus-within{border:0!important;background:transparent!important;padding:0!important;margin:0!important;box-shadow:none!important;height:auto!important;min-height:0!important;border-radius:0!important}
+  html body .kt-tab tr.sj-row>td{align-self:start!important;justify-content:flex-start!important}
+  html body .kt-tab tr.sj-row>td.sk{display:grid!important;grid-template-rows:auto 46px;align-items:center;line-height:1.2!important;gap:6px}
+  html body .kt-tab tr.sj-row>td.sk{color:var(--ink,#1f1b2e)}
+}
+@media (max-width: 899px){html body .kt-tab tr.sj-row>td.pc{justify-content:space-between!important;align-self:stretch!important}}
+
+/* CUCI-HP-RAPI: tabel ompreng, total kategori, dan kekuatan tim di HP */
+@media (max-width: 899px){
+  html body .idtab.omp,html body .idtab.omp tbody{display:block!important;width:100%!important;border:0!important}
+  html body .idtab.omp tbody{display:grid!important;grid-template-columns:1fr!important;padding-bottom:8px}
+  html body .idtab.omp tr{display:contents!important}
+  html body .idtab.omp tr.hide{display:none!important}
+  html body .idtab.omp th,html body .idtab.omp td{display:block!important;width:auto!important;border:0!important;outline:0!important;box-shadow:none!important;background:transparent!important;min-height:0!important}
+  html body .idtab.omp th{padding:12px 14px 5px!important}
+  html body .idtab.omp th .f{display:inline!important;font-size:13.5px!important;font-weight:700!important;color:var(--lavd,#4b3b9a)!important;margin:0!important}
+  html body .idtab.omp th .sbk{display:inline!important;margin-left:6px;font-size:12px;font-weight:600;color:var(--muted,#6b6585)}
+  html body .idtab.omp td{padding:0 14px 2px!important}
+  html body .idtab.omp .u{position:relative;display:block!important;width:100%!important;border:0!important;background:transparent!important;padding:0!important}
+  html body .idtab.omp .u input,html body .idtab.omp td>input{width:100%!important;height:46px!important;border:1.5px solid #d9cff7!important;border-radius:12px!important;background:#fff!important;padding:0 52px 0 14px!important;font-size:16px!important;font-weight:700;text-align:left!important}
+  html body .idtab.omp td>input{padding:0 14px!important;font-weight:600}
+  html body .idtab.omp .u span{display:block!important;position:absolute!important;right:14px;top:50%;transform:translateY(-50%)!important;font-size:13px;font-weight:700;color:var(--muted,#6b6585)}
+  html body .idtab.omp .ro{display:flex!important;align-items:center;min-height:46px;padding:0 14px!important;border:1.5px solid #d9cff7!important;border-radius:12px!important;background:#f7f5fc!important;font-weight:800;font-size:16px}
+  html body .idtab.omp td.pdfc .ro{background:#e3f7ee!important;border-color:#b8ead3!important}
+  html body .idtab.omp .ftk{margin-top:8px}
+  html body .idtab .u{margin:0!important}
+  /* total kategori */
+  html body .kt-tab tfoot,html body .kt-tab tfoot tbody{display:block!important}
+  html body .kt-tab tfoot tr{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:8px!important;padding:12px 14px!important;margin:0 0 6px!important;border:1.5px solid #d9cff7!important;border-radius:16px!important;background:#f5f2fc!important}
+  html body .kt-tab tfoot td{display:flex!important;flex-direction:column;gap:3px;border:0!important;padding:0!important;background:transparent!important;font-size:16px;font-weight:800;text-align:left!important}
+  html body .kt-tab tfoot td.l{grid-column:1/-1;font-size:13px;letter-spacing:.5px;color:var(--lavd,#4b3b9a)}
+  html body .kt-tab tfoot td:nth-child(2){display:none!important}
+  html body .kt-tab tfoot td:nth-child(3)::before{content:'Disajikan'}
+  html body .kt-tab tfoot td:nth-child(4)::before{content:'Sisa'}
+  html body .kt-tab tfoot td:nth-child(5)::before{content:'Terserap'}
+  html body .kt-tab tfoot td:not(.l)::before{font-size:12px;font-weight:700;color:var(--muted,#6b6585)}
+  html body .kt-tab tfoot td b{background:transparent!important;padding:0!important}
+  /* kekuatan tim */
+  html body .timbox{padding:12px 14px 14px!important}
+  html body .timbox .tb-hd{display:flex!important;justify-content:space-between;align-items:center}
+  html body .timbox .tb-jml input{width:84px!important;height:44px!important;border-radius:12px!important;border:1.5px solid #d9cff7!important;font-size:16px!important;text-align:left!important;padding:0 12px!important}
+  html body .timbox .wlr.tmr{display:grid!important;grid-template-columns:26px minmax(0,1fr) minmax(0,1fr) 30px!important;gap:8px!important;max-width:none!important;align-items:center}
+  html body .timbox .wlr.tmr input,html body .timbox .wlr.tmr select{width:100%!important;height:44px!important;border:1.5px solid #d9cff7!important;border-radius:12px!important;font-size:15px!important;padding:0 12px!important;background:#fff!important}
+  html body .timbox .wlr.tmr select{grid-column:2/4!important;grid-row:2!important}
+  html body .timbox .wladd{height:44px;border-radius:12px!important;width:100%}
+}
+@media (max-width: 899px){html body .timbox .wlb,html body .timbox .tb-list,html body .timbox .wlr.tmr{width:100%!important;max-width:none!important;box-sizing:border-box}}
 </style>
 <style>/* DESKTOP-STATIS: mode desktop di HP — seluruh halaman ikut membesar/mengecil bersama saat dicubit; tidak ada bagian yang melayang, berpindah, atau berubah ukuran huruf */
 html,body{-webkit-text-size-adjust:100%!important;text-size-adjust:100%!important}
@@ -1271,7 +1374,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   HP (bisa bagikan file): menu bagikan -> pilih WhatsApp -> pilih grup -> PDF & caption sudah terisi.
   Laptop/browser lama: PDF otomatis terunduh + WhatsApp terbuka dengan caption -> lampirkan PDF yang terunduh. */
 function info(){try{
-  if (typeof pdfFile !== 'undefined' && pdfFile){ return {file:pdfFile, url:pdfUrl, cap:captionRingkas(laporanTerakhir, tglPanjang(S.tanggal, true), (S.petugas||'').trim())}; }
+  if (typeof pdfFile !== 'undefined' && pdfFile){ return {file:pdfFile, url:pdfUrl, cap:captionRingkas(laporanTerakhir, tglPanjang(S.tanggal, true), (S.petugas||'').trim()), teks:(laporanTerakhir && laporanTerakhir.wa) || ''}; }
 }catch(e){}
   return window.__waPdf || null;}
 function unduh(url, nama){var a=document.createElement('a');a.href=url;a.download=nama;document.body.appendChild(a);a.click();a.remove();}
@@ -1281,11 +1384,16 @@ document.addEventListener('click',function(e){
   var I=info(); if(!I||!I.file) return;
   e.preventDefault(); e.stopImmediatePropagation();
   try{ if (typeof kirimAntrian === 'function') kirimAntrian(); }catch(_){}  /* FOLDER-PDF: pastikan PDF ikut tersimpan ke Drive saat dibagikan */
+  /* WA-TEKS-LENGKAP: teks laporan lengkap ikut dikirim. WhatsApp di iPhone sering membuang teks bila ada file,
+     jadi teks lengkap juga disalin ke clipboard -> tinggal Tempel di kolom keterangan/chat. */
+  var full = I.teks || I.cap;
+  try{ if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(full).catch(function(){}); }catch(_){}
   if (navigator.canShare && navigator.canShare({files:[I.file]})){
-    navigator.share({files:[I.file], title:I.file.name, text:I.cap}).catch(function(){});
+    navigator.share({files:[I.file], title:I.file.name, text:full}).catch(function(){});
+    setTimeout(function(){ pesan('Teks laporan sudah tersalin. Kalau di WhatsApp hanya PDF yang muncul, tekan lama kolom ketik lalu pilih Tempel.'); }, 400);
   } else {
     unduh(I.url, I.file.name);
-    window.open('https://wa.me/?text=' + encodeURIComponent(I.cap), '_blank', 'noopener');
+    window.open('https://wa.me/?text=' + encodeURIComponent(full), '_blank', 'noopener');
     pesan('PDF sudah terunduh — lampirkan file itu di chat WhatsApp yang terbuka.');
   }
 }, true);

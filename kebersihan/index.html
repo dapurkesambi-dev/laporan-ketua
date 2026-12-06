@@ -2,7 +2,12 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1"><script>/* TAMPILAN-LAPTOP: di HP tampil sama seperti laptop (lebar 1100 px), posisi statis. Zoom hanya manual dengan dua jari; saat kolom diketuk, browser TIDAK boleh memperbesar sendiri dan keyboard tidak mengubah susunan. Ubah di Pengaturan > Umum. */(function(){var v='hp';try{v=JSON.parse(localStorage.getItem('prod.tampilanHP')||'"hp"')||'hp';}catch(e){}if(window.parent!==window)return;if(!(v==='laptop'&&Math.min(screen.width,screen.height)<900))return;var m=document.querySelector('meta[name=viewport]');if(!m)return;document.documentElement.classList.add('vp-laptop');
+<meta name="viewport" content="width=device-width, initial-scale=1"><script>/* TAMPILAN-LAPTOP: di HP tampil sama seperti laptop (lebar 1100 px), posisi statis. Zoom hanya manual dengan dua jari; saat kolom diketuk, browser TIDAK boleh memperbesar sendiri dan keyboard tidak mengubah susunan. Ubah di Pengaturan > Umum. */(function(){var v='hp';try{v=JSON.parse(localStorage.getItem('prod.tampilanHP')||'"hp"')||'hp';}catch(e){}if(window.parent!==window)return;if(!(v==='laptop'&&Math.min(screen.width,screen.height)<900)){
+  /* HP-TANPA-ZOOM-FOKUS: di iPhone/iPad, Safari memperbesar halaman sendiri saat kolom diketuk. maximum-scale=1 mencegahnya; zoom dua jari tetap bisa (Safari mengabaikannya untuk cubitan). */
+  var ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  var mm=document.querySelector('meta[name=viewport]');
+  if(ios&&mm&&!/maximum-scale/.test(mm.content))mm.setAttribute('content',mm.content+', maximum-scale=1');
+  return;}var m=document.querySelector('meta[name=viewport]');if(!m)return;document.documentElement.classList.add('vp-laptop');
 var sc=1,kunci=false;
 function dasar(){var lw=matchMedia('(orientation: landscape)').matches?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height);sc=+(lw/1100).toFixed(4);}
 function tulis(mx,bisa){m.setAttribute('content','width=1100, initial-scale='+sc+', minimum-scale='+sc+', maximum-scale='+mx+', user-scalable='+(bisa?'yes':'no')+', viewport-fit=cover, interactive-widget=overlays-content');}
@@ -525,6 +530,30 @@ tr.unfilled td.nm input::placeholder{color:#7d7590}
 .btn.hapus{color:#f2867a!important;border-color:#5a3330!important}</style>
 <style>/* TEMA-KT: di dalam aplikasi Laporan Ketua Tim, menu samping aplikasi ini disembunyikan */html.kt-dalam #side,html.kt-dalam aside,html.kt-dalam #sideTog,html.kt-dalam #sideOpen,html.kt-dalam .mob,html.kt-dalam #menuBtn,html.kt-dalam .scrim,html.kt-dalam #scrim{display:none!important}html.kt-dalam main{margin-left:0!important}html.kt-dalam body{padding-left:0!important}</style>
 <script>(function(){/* TEMA-KT */var d=document.documentElement,dalam=window.parent!==window&&/[?&]dalam=1/.test(location.search);if(dalam)d.classList.add("kt-dalam");function pakai(g){var s=document.getElementById("ktGelap");if(s)s.media=g?"all":"not all";d.classList.toggle("tema-gelap",g);var m=document.querySelector("meta[name=theme-color]");if(m)m.content=g?"#191919":"#e3f5ec";}function gelapNya(){if(dalam){try{return window.parent.document.documentElement.classList.contains("tema-gelap");}catch(e){}}try{var v=localStorage.getItem("prod.gelap");return !!(v&&JSON.parse(v));}catch(e){return false;}}function cek(){pakai(gelapNya());}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",cek);else cek();if(dalam){try{new MutationObserver(cek).observe(window.parent.document.documentElement,{attributes:true,attributeFilter:["class"]});}catch(e){}}window.addEventListener("storage",function(e){if(e.key==="prod.gelap")cek();});})();</script>
+<style>/* KB-DAFTAR: Kebersihan di HP = daftar ringkas seperti tabel (nomor | nama, pilihan, catatan + foto + hapus satu baris) */
+@media (max-width:899px){
+ html body tbody[id^="tb-"] tr{display:grid!important;grid-template-columns:44px minmax(0,1fr) 38px 38px!important;gap:6px 6px!important;padding:8px 8px 10px!important;align-items:center;border-bottom:1px solid #e6dff5!important}
+ html body tbody[id^="tb-"] tr:nth-child(even){background:#faf8ff}
+ html body tbody[id^="tb-"] td{grid-column:2/5!important;min-width:0;min-height:0!important;height:auto!important}
+ html body tbody[id^="tb-"] td.no{grid-column:1!important;grid-row:1!important;align-self:center;display:flex!important;flex-direction:row;align-items:center;gap:4px;font-size:13px!important;color:#8a2c5c;padding:0!important}
+ html body tbody[id^="tb-"] td.no input.cb{width:18px!important;height:18px!important;margin:0!important}
+ html body tbody[id^="tb-"] td.nm input{border:0!important;background:transparent!important;padding:0 2px!important;height:auto!important;min-height:0!important;font-size:15px!important;font-weight:800!important;box-shadow:none!important}
+ html body tbody[id^="tb-"] td.jml input{height:36px!important;border:1px solid #d9cff7!important;border-radius:9px!important;font-size:14px!important;padding:0 10px!important}
+ html body tbody[id^="tb-"] .kbtn{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:5px!important}
+ html body tbody[id^="tb-"] .kbtn button{min-height:34px!important;height:34px;border-radius:9px!important;font-size:13px!important;padding:0 4px!important;border-width:1px!important;white-space:nowrap}
+ html body tbody[id^="tb-"] td:nth-last-child(3){grid-column:2!important}
+ html body tbody[id^="tb-"] td:nth-last-child(2){grid-column:3!important}
+ html body tbody[id^="tb-"] td:last-child{grid-column:4!important}
+ html body tbody[id^="tb-"] td:nth-last-child(3) input{height:36px!important;min-height:36px!important;border:1px solid #d9cff7!important;border-radius:9px!important;background:#fff!important;font-size:14px!important;padding:0 10px!important;width:100%!important}
+ html body tbody[id^="tb-"] .fcell{display:flex!important;align-items:center;justify-content:center;gap:3px;flex-wrap:nowrap}
+ html body tbody[id^="tb-"] .fcell img{width:28px!important;height:28px!important;border-radius:6px;object-fit:cover}
+ html body tbody[id^="tb-"] .fcell img:nth-of-type(2),html body tbody[id^="tb-"] .fcell .n{display:none!important}
+ html body tbody[id^="tb-"] .ico{width:38px!important;height:36px!important;min-height:36px!important;padding:0!important;border:1px solid #d9cff7!important;border-radius:9px!important;background:#fff!important;display:inline-flex!important;align-items:center;justify-content:center}
+ html body tbody[id^="tb-"] .fcell .ico{min-width:38px!important;flex:0 0 38px!important}
+ html body tbody[id^="tb-"] .fcell:has(img) .ico{display:none!important}
+ html body tbody[id^="tb-"] .ico.del{border-color:#f3d0cc!important;color:#b42318!important}
+}
+</style>
 <style>/* HP-DK: Driver & Kebersihan versi HP — tabel jadi kartu, tombol besar */
 .kbtn{display:none}
 html,body{-webkit-text-size-adjust:100%!important;text-size-adjust:100%!important}
