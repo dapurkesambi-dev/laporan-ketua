@@ -1076,6 +1076,16 @@ html,body{-webkit-text-size-adjust:100%!important;text-size-adjust:100%!importan
   .kt-tab tfoot td{border:0!important;padding:0!important}.kt-tab tfoot td:empty{display:none}
 }
 @media (max-width: 899px) and (hover: none){.idcard .idtab td input:not(:focus):hover,.idcard .idtab td select:not(:focus):hover{border-color:#d9cff7!important;background-color:#fff!important}}
+
+/* IDSUM-HP: ringkasan Identitas terlipat di HP = daftar rapi satu kolom, label sama lebar */
+@media (max-width: 899px){
+  html body .idcard.tutup .idsum{display:grid!important;grid-template-columns:1fr!important;gap:0!important;padding:0!important;margin:0!important;border-top:1px solid var(--cell,#e6dff5);font-size:14.5px!important}
+  html body .idsum .ids{display:grid!important;grid-template-columns:104px 1fr;align-items:stretch;flex:none!important;border:0!important;border-bottom:1px solid var(--cell,#e6dff5)!important;min-height:44px}
+  html body .idsum .ids i{min-width:0!important;display:flex;align-items:center;padding:10px 14px!important;font-weight:700!important;font-size:13.5px;color:var(--lavd,#4b3b9a);background:var(--lav,#f3eeff)}
+  html body .idsum .ids b{display:flex;align-items:center;padding:10px 14px!important;font-weight:700!important;font-size:14.5px;line-height:1.3;color:var(--ink,#1f1b2e);background:var(--field,#fff);word-break:break-word}
+  html body .idsum .idubah{margin:0!important;display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 14px!important;font-size:14px!important;font-weight:800;color:var(--pri,#2f8f6b);background:var(--field,#fff);border-radius:0 0 18px 18px}
+  html body .idsum .idubah::after{content:'›';font-size:18px;line-height:1}
+}
 </style>
 <style>/* DESKTOP-STATIS: mode desktop di HP — seluruh halaman ikut membesar/mengecil bersama saat dicubit; tidak ada bagian yang melayang, berpindah, atau berubah ukuran huruf */
 html,body{-webkit-text-size-adjust:100%!important;text-size-adjust:100%!important}
