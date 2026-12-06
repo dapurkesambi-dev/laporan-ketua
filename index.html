@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><script>/* TAMPILAN-LAPTOP: di HP tampil sama seperti laptop (lebar 1100 px, bisa dicubit untuk memperbesar). Ubah di Pengaturan > Umum. */(function(){var v='laptop';try{v=JSON.parse(localStorage.getItem('prod.tampilanHP')||'"laptop"')||'laptop';}catch(e){}if(window.parent!==window)return;if(v==='laptop'&&Math.min(screen.width,screen.height)<900){var m=document.querySelector('meta[name=viewport]');if(m)m.setAttribute('content','width=1100, viewport-fit=cover');document.documentElement.classList.add('vp-laptop');}})();</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><script>/* TAMPILAN-LAPTOP: di HP tampil sama seperti laptop (lebar 1100 px), posisi statis (tidak bisa dicubit). Kolom yang diketuk diperbesar otomatis (ZOOM-KOLOM). Ubah di Pengaturan > Umum. */(function(){var v='laptop';try{v=JSON.parse(localStorage.getItem('prod.tampilanHP')||'"laptop"')||'laptop';}catch(e){}if(window.parent!==window)return;if(!(v==='laptop'&&Math.min(screen.width,screen.height)<900))return;var m=document.querySelector('meta[name=viewport]');if(!m)return;document.documentElement.classList.add('vp-laptop');function atur(){var lw=matchMedia('(orientation: landscape)').matches?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height);var sc=(lw/1100).toFixed(4);m.setAttribute('content','width=1100, initial-scale='+sc+', minimum-scale='+sc+', maximum-scale='+sc+', user-scalable=no, viewport-fit=cover');}atur();window.addEventListener('orientationchange',function(){setTimeout(atur,200);});})();</script>
 
 <title>Laporan Ketua Tim Dapur Kesambi</title>
 <meta name="description" content="Laporan Tim Persiapan, Pengolahan dan Pemorsian — SPPG Dapur Kesambi">
@@ -3778,9 +3778,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <style>/* MENU-SEMBUNYI: saat menu diciutkan, bingkai aplikasi bergeser agar tombol ☰ tidak menutupi isi */body.smin iframe.ktFrame.on{left:52px!important;width:calc(100% - 52px)!important}</style><script>(function(){/* MENU-SEMBUNYI: menu samping menutup sendiri saat layar digulir atau kolom isian diketuk */
 function side(){return document.getElementById('side');}
 function tutup(){var s=side();if(!s)return;
-  if(s.classList.contains('open'))s.classList.remove('open');
-  /* HP dengan tampilan laptop: menu samping diciutkan (tombol ☰ di kiri atas untuk membuka lagi) */
-  if(document.documentElement.classList.contains('vp-laptop')&&!document.body.classList.contains('smin'))document.body.classList.add('smin');}
+  if(s.classList.contains('open'))s.classList.remove('open');}
 var y0=window.scrollY;
 window.addEventListener('scroll',function(){if(Math.abs(window.scrollY-y0)>40){y0=window.scrollY;tutup();}},{passive:true});
 if(window.visualViewport){var vy=0;visualViewport.addEventListener('scroll',function(){if(Math.abs(visualViewport.pageTop-vy)>40){vy=visualViewport.pageTop;tutup();}});}
@@ -3871,5 +3869,37 @@ function pasang(){var acu=document.getElementById('sideBaru')||document.getEleme
     else if(k==='produksi')window.lihatSemuaFoto();else toast('Foto aplikasi ini dilihat langsung di halamannya');};
   acu.parentNode.insertBefore(b,acu);}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(pasang,0);});else setTimeout(pasang,0);})();</script>
+<style>/* ZOOM-KOLOM: kolom yang diketuk diperbesar tanpa mengubah susunan halaman */
+html.kt-zoom #side,html.kt-zoom #sideOpen,html.kt-zoom #menuBtn,html.kt-zoom #ktTab,html.kt-zoom .wm{opacity:0!important;pointer-events:none!important;transition:opacity .2s}
+</style>
+<script>(function(){/* ZOOM-KOLOM: hanya aktif di HP dengan tampilan laptop. Pinch-zoom dimatikan supaya posisi statis;
+  saat kolom isian diketuk, isi halaman diperbesar mendekati kolom itu; selesai mengisi -> kembali normal. */
+var root=document.documentElement,cur=null,t0=null;
+function aktif(){if(root.classList.contains('vp-laptop'))return true;try{return window.parent!==window&&window.parent.document.documentElement.classList.contains('vp-laptop');}catch(e){return false;}}
+function wadah(){return document.querySelector('main')||document.body;}
+function cocok(el){if(!el||!el.tagName)return false;
+  if(el.closest&&el.closest('#side,dialog,#fgMenu,#fgLihat,#pratDlg,#ttdDlg,#loginGate,#setM,.ovl,.mbox,#ktTab'))return false;
+  if(el.tagName==='TEXTAREA')return true;if(el.tagName!=='INPUT')return false;
+  return /^(text|number|tel|email|url|search|password|date|time|)$/.test(el.getAttribute('type')||'');}
+function terap(){if(!cur||!document.contains(cur)){lepas();return;}var m=wadah();
+  var lama=m.style.transform;m.style.transition='none';m.style.transform='none';
+  var bx=cur.closest('tr,.at-row,.wlr')||cur,r=bx.getBoundingClientRect();if(!r.width&&bx.children.length){var a=bx.children[0].getBoundingClientRect(),z=bx.children[bx.children.length-1].getBoundingClientRect();r={left:a.left,top:Math.min(a.top,z.top),width:z.right-a.left,height:Math.max(a.bottom,z.bottom)-Math.min(a.top,z.top)};}if(r.width>760||r.width<cur.getBoundingClientRect().width)r=cur.getBoundingClientRect();var mr=m.getBoundingClientRect();
+  m.style.transform=lama;void m.offsetWidth;
+  var W=root.clientWidth,vv=window.visualViewport,vh=vv?vv.height:innerHeight,vt=vv?vv.offsetTop:0;
+  var s=Math.max(1.4,Math.min(2.2,(W*0.88)/Math.max(r.width,150)));
+  var cx=r.left+r.width/2,cy=r.top+r.height/2,X=W/2,Y=vt+Math.min(vh*0.32,220);
+  var tx=X-mr.left-s*(cx-mr.left),ty=Y-mr.top-s*(cy-mr.top);
+  m.style.transformOrigin='0 0';m.style.transition='transform .25s ease';m.style.transform='translate('+tx.toFixed(1)+'px,'+ty.toFixed(1)+'px) scale('+s.toFixed(3)+')';
+  root.classList.add('kt-zoom');}
+function lepas(){var m=wadah();m.style.transition='transform .25s ease';m.style.transform='';root.classList.remove('kt-zoom');cur=null;}
+document.addEventListener('focusin',function(e){if(!aktif()||!cocok(e.target))return;clearTimeout(t0);cur=e.target;terap();setTimeout(terap,350);},true);
+document.addEventListener('focusout',function(){if(!cur)return;clearTimeout(t0);t0=setTimeout(function(){if(!cocok(document.activeElement)||!aktif())lepas();},150);},true);
+if(window.visualViewport)visualViewport.addEventListener('resize',function(){if(cur)terap();});
+window.addEventListener('orientationchange',function(){if(cur)setTimeout(terap,400);});
+/* posisi statis: cubit dua jari & ketuk-ganda tidak memperbesar halaman */
+document.addEventListener('gesturestart',function(e){if(aktif())e.preventDefault();});
+document.addEventListener('touchmove',function(e){if(aktif()&&e.touches&&e.touches.length>1)e.preventDefault();},{passive:false});
+var tl=0;document.addEventListener('touchend',function(e){if(!aktif())return;var n=Date.now();if(n-tl<300&&!cocok(e.target)&&!(e.target.closest&&e.target.closest('button,a,label,select,input')))e.preventDefault();tl=n;},{passive:false});
+})();</script>
 </body>
 </html>
