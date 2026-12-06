@@ -825,6 +825,15 @@ input::placeholder,textarea::placeholder{text-transform:none}
 .sterilDlg .st-bt{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .sterilDlg .st-bt .btn{min-height:40px}
 .sterilDlg #sterilOk:disabled{opacity:.45;cursor:not-allowed}
+/* STERIL-WARNA */
+.sterilDlg .st-ck input,.sterilDlg .st-ck input:focus,.sterilDlg .st-ck input:hover{accent-color:#2f8f6b;width:22px;height:22px;flex:0 0 auto;background:transparent!important;box-shadow:none!important;outline:none!important;border:0!important;min-height:0!important;margin:0}
+.sterilDlg .st-bt .btn{min-height:46px;border-radius:14px;font-weight:800;font-size:15px;box-shadow:none;transition:background .15s,color .15s}
+.sterilDlg #sterilBatal,.sterilDlg #sterilBatal:hover,.sterilDlg #sterilBatal:active,.sterilDlg #sterilBatal:focus{background:#fff;color:#4b3b9a;border:1.5px solid #d9cff7}
+.sterilDlg #sterilOk{background:#2f8f6b;color:#fff;border:1.5px solid #2f8f6b}
+.sterilDlg #sterilOk:not(:disabled):hover{background:#277a5b}
+.sterilDlg #sterilOk:disabled,.sterilDlg #sterilOk:disabled:hover{opacity:1!important;background:#eceaf3!important;color:#a39dbb!important;border-color:#eceaf3!important;cursor:not-allowed}
+html.tema-gelap .sterilDlg #sterilBatal{background:transparent;color:var(--ink,#eee);border-color:var(--line2,#3a3a3a)}
+html.tema-gelap .sterilDlg #sterilOk:disabled{background:#2a2a2a!important;color:#777!important;border-color:#2a2a2a!important}
 /* PORSIKAN-SIMETRIS: dua kotak porsi sama lebar, rata tengah, tidak menumpuk di kiri */
 .porsikan{text-align:center}
 .porsikan .pkh{text-align:center}
@@ -1066,6 +1075,9 @@ html,body{-webkit-text-size-adjust:100%!important;text-size-adjust:100%!importan
   .idcard .idtab td input,.idcard .idtab td select,.idcard .idtab td .ro{height:46px!important;min-height:46px!important;border:1.5px solid #d9cff7!important;border-radius:12px!important;padding:0 14px!important;background:#fff!important;font-size:16px!important}
   html.tema-gelap .idcard .idtab td input,html.tema-gelap .idcard .idtab td select{background:var(--card2,#202020)!important;border-color:var(--line2,#3a3a3a)!important}
   .idcard .idtab td input:focus{border:2px solid #2563eb!important;background:#eef4ff!important}
+  /* sorotan biru mengikuti bentuk kotak isian (bukan sel tabel) */
+  .idtab td:hover,.idtab td:focus-within,.sheet td:hover,.sheet td:focus-within,.idcard .idtab td:focus-within{background-color:transparent!important;box-shadow:none!important;outline:none!important}
+  .idcard .idtab td input:focus,.idcard .idtab td select:focus,.sheet td input:focus,.sheet td select:focus,.sheet td textarea:focus{border:2px solid var(--fokus,#2563eb)!important;box-shadow:0 0 0 3px var(--fokus-soft,rgba(37,99,235,.22))!important;background-color:var(--fokus-bg,#eef4ff)!important;border-radius:12px!important}
   .idcard .ttdw{min-height:46px}
   .idcard .timbox{max-width:none!important}
   .idcard .timbox .wlr,.idcard .timbox .tmr{flex-wrap:wrap}
@@ -1083,6 +1095,7 @@ html,body{-webkit-text-size-adjust:100%!important;text-size-adjust:100%!importan
   .kt-tab tfoot{display:block}.kt-tab tfoot tr{display:flex;gap:12px;padding:10px 12px;font-weight:800}
   .kt-tab tfoot td{border:0!important;padding:0!important}.kt-tab tfoot td:empty{display:none}
 }
+@media (max-width: 899px) and (hover: none){.idcard .idtab td input:not(:focus):hover,.idcard .idtab td select:not(:focus):hover{border-color:#d9cff7!important;background-color:#fff!important}}
 </style>
 <style>/* DESKTOP-STATIS: mode desktop di HP — seluruh halaman ikut membesar/mengecil bersama saat dicubit; tidak ada bagian yang melayang, berpindah, atau berubah ukuran huruf */
 html,body{-webkit-text-size-adjust:100%!important;text-size-adjust:100%!important}
@@ -4095,5 +4108,17 @@ document.addEventListener('click',function(e){var t=e.target.closest&&e.target.c
   if(t.dataset&&t.dataset.mode){d.classList.remove('on');if(t.dataset.mode!==modeKini())simpanMode(t.dataset.mode);return;}
   if(t.id==='modeDlg'&&e.target===t)d.classList.remove('on');});
 setInterval(pasang,1500);if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',pasang);else setTimeout(pasang,100);})();</script>
+<script>(function(){/* STERIL-AWAL: pengingat usap HP dengan alkohol cukup SEKALI saat aplikasi pertama dibuka hari itu (sebelum mengisi Identitas) — tidak lagi muncul saat ambil foto / buat laporan */
+function hariIniKey(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
+function sudah(){try{return localStorage.getItem('prod.sterilTgl')===hariIniKey();}catch(e){return false;}}
+function bebas(){try{sterilSudah.foto=true;sterilSudah.lapor=true;}catch(e){}}
+function tanya(){var d=document.getElementById('sterilDlg');if(!d||!d.showModal){bebas();return;}
+  var gate=document.getElementById('loginGate');if(gate&&!gate.classList.contains('hide')){setTimeout(tanya,1500);return;}
+  document.getElementById('sterilTeks').textContent='Sebelum mulai mengisi laporan hari ini, usap HP (layar, bagian belakang, dan casing) dengan tisu/kapas beralkohol 70%, lalu tunggu kering. HP dari luar area produksi bisa membawa kuman ke bahan makanan.';
+  var cek=document.getElementById('sterilCek'),ok=document.getElementById('sterilOk');cek.checked=false;ok.disabled=true;
+  ok.onclick=function(){d.close();bebas();try{localStorage.setItem('prod.sterilTgl',hariIniKey());}catch(e){}};
+  document.getElementById('sterilBatal').onclick=function(){d.close();bebas();};
+  if(!d.open)d.showModal();}
+bebas();if(!sudah())setTimeout(tanya,600);})();</script>
 </body>
 </html>

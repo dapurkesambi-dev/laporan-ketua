@@ -981,6 +981,16 @@ html,body{-webkit-text-size-adjust:100%!important;text-size-adjust:100%!importan
  html body table.ctab:not(#z) .hseg{width:100%!important;display:flex!important}
  html body table.ctab:not(#z) .hseg button{flex:1 1 0!important;width:auto!important;min-width:0!important;white-space:nowrap}
  html body table.ctab:not(#z) td.kq b{white-space:normal!important}
+ html body .odorow{display:grid!important;grid-template-columns:1fr 1fr;gap:10px 12px;align-items:end}
+ html body .odorow .il{display:flex!important;flex-direction:column;align-items:stretch;gap:4px;font-weight:700;margin:0!important}
+ html body .odorow .kmin{display:block!important;position:relative;width:100%}
+ html body .odorow .kmin input{width:100%!important;height:48px}
+ html body .odorow .kmin b{position:absolute;right:12px;top:50%;transform:translateY(-50%)}
+ html body .odorow #phA,html body .odorow #phB{display:flex;align-items:flex-end}
+ html body .odorow #phA>*,html body .odorow #phB>*{width:100%}
+ html body .odorow #phA .btn,html body .odorow #phB .btn,html body .odorow #phA label,html body .odorow #phB label{width:100%;min-height:48px;display:flex;align-items:center;justify-content:center;text-align:center}
+ html body .odorow #odoInfo{grid-column:1/-1}
+
 
  table:has(tbody[id^="tb-"]),table:has(tbody[id^="tb-"]) tbody{display:block!important;width:100%!important;min-width:0!important}
  table:has(tbody[id^="tb-"]) thead{display:none!important}
@@ -998,6 +1008,14 @@ html,body{-webkit-text-size-adjust:100%!important;text-size-adjust:100%!importan
  .kbtn button.on.r{background:#fde7e5;border-color:#b42318;color:#b42318}
  html.tema-gelap .kbtn button{background:#252525;color:#faf9f5;border-color:#3a3a3a}
 }
+/* warna tombol Memenuhi / Tidak saat dipilih (semua ukuran layar) */
+html body table.ctab .hseg button[data-ck$=":M"].on{background:#e3f7ee!important;border:2px solid #2f8f6b!important;color:#1d5b40!important}
+html body table.ctab .hseg button[data-ck$=":T"].on{background:#fde7e5!important;border:2px solid #b42318!important;color:#b42318!important}
+html body table.ctab .hseg button:not(.on){background:#fff!important;border:1.5px solid #d9d4e6!important;color:#4a4463!important}
+html.tema-gelap body table.ctab .hseg button:not(.on){background:#252525!important;border-color:#3a3a3a!important;color:#e8e6dc!important}
+html.tema-gelap body table.ctab .hseg button[data-ck$=":M"].on{background:#1f3a2c!important;color:#9fe0c1!important}
+html.tema-gelap body table.ctab .hseg button[data-ck$=":T"].on{background:#4a2723!important;color:#f2867a!important}
+
 @media (max-width:520px){html body .meta{grid-template-columns:1fr!important}html body .meta .full{grid-column:auto!important}html body .meta>div{border-right:0!important}}
 </style>
 <script>(function(){/* HP-DK: pilihan kondisi Kebersihan jadi tombol besar (Bersih / Kurang Bersih / Kotor, Baik / Rusak) */
