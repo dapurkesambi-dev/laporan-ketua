@@ -358,7 +358,13 @@ label{font-size:12.5px}
 .tlleg .tg{vertical-align:middle;margin-right:3px!important}
 .laik{display:inline-flex!important;align-items:center;gap:6px;padding:3px 10px!important;border-radius:6px!important;font-size:12.5px!important;font-weight:700;margin:8px 0 0!important;min-height:0}
 #pickMsg,.warnbox{font-size:12.5px!important}
-.toast{font-size:13px!important;padding:6px 12px!important;border-radius:8px!important}</style></head><body>
+.toast{font-size:13px!important;padding:6px 12px!important;border-radius:8px!important}</style><style>
+.hseg button{display:flex!important;align-items:center;justify-content:center;gap:5px;font-family:inherit!important;font-weight:700!important;font-size:13px!important;letter-spacing:.1px;line-height:1!important;padding:0 4px!important;overflow:hidden}
+.hseg button .ik{flex:0 0 auto;font-size:11px;font-weight:900;line-height:1;opacity:.75}
+.hseg button.on .ik{opacity:1}
+@media (max-width:899px){.hseg button{font-size:14.5px!important;gap:7px}
+.hseg button .ik{font-size:12px}}</style>
+</head><body>
 <aside id="side"><div class="brand"><img id="hlogo" alt="Logo BGN"><div class="bt"><b>Log Driver MBG</b><small>by anton_tubagus</small></div><button type="button" id="menuBtn" aria-label="Menu">☰</button><button type="button" id="sideTog" aria-label="Sembunyikan menu" title="Sembunyikan / tampilkan menu">«</button></div>
 <div id="sideBody"><nav role="tablist"><button role="tab" data-t="hari" aria-selected="true" title="Hari ini"><svg viewBox="0 0 24 24"><path d="M3 13h2l2-6h10l2 6h2v5h-2a2 2 0 0 1-4 0H9a2 2 0 0 1-4 0H3z"/></svg><span>Hari ini</span></button><button role="tab" data-t="rekap" aria-selected="false" title="Rekap bulanan"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Rekap bulanan</span></button></nav>
 <div class="status" id="sync">Menyambung…</div>
@@ -532,7 +538,7 @@ function cekStat(d){const c=d.cek;if(!c)return{isi:0,tot:0,no:[],laik:null};cons
   return{isi,tot:items.length,no,laik:isi<items.length?null:!no.some(([g,i])=>g==='h')}}
 const kendOf=d=>(d.kend)||kend();
 function renderCek(){const c=cekOf(doc),K=kend();doc.kend=doc.kend||{...K};const kd=doc.kend;
-  const row=(g,i,[q,kr])=>{const v=(c[g]||{})[i]||{};return `<tr class="${v.r==='M'?'rM':v.r==='T'?'rT':'r0'}"><td class="no">${i+1}</td><td class="kq" title="${esc(q)}"><b>${esc(q)}</b></td><td class="kk" title="${esc(kr)}"><div>${esc(kr)}</div></td><td class="kh"><div class="hseg"><button type="button" data-ck="${g}:${i}:M" class="${v.r==='M'?'on':''}">✓ Memenuhi</button><button type="button" data-ck="${g}:${i}:T" class="${v.r==='T'?'on':''}">✕ Tidak</button></div></td><td class="kt"><input data-ckk="${g}:${i}" value="${esc(v.k||'')}" placeholder="${v.r==='T'?'Wajib diisi: apa masalahnya?':'Keterangan'}"></td></tr>`};
+  const row=(g,i,[q,kr])=>{const v=(c[g]||{})[i]||{};return `<tr class="${v.r==='M'?'rM':v.r==='T'?'rT':'r0'}"><td class="no">${i+1}</td><td class="kq" title="${esc(q)}"><b>${esc(q)}</b></td><td class="kk" title="${esc(kr)}"><div>${esc(kr)}</div></td><td class="kh"><div class="hseg"><button type="button" data-ck="${g}:${i}:M" class="${v.r==='M'?'on':''}"><span class="ik">✓</span>Memenuhi</button><button type="button" data-ck="${g}:${i}:T" class="${v.r==='T'?'on':''}"><span class="ik">✕</span>Tidak</button></div></td><td class="kt"><input data-ckk="${g}:${i}" value="${esc(v.k||'')}" placeholder="${v.r==='T'?'Wajib diisi: apa masalahnya?':'Keterangan'}"></td></tr>`};
   const TB=rows=>`<div class="tw"><table class="ctab"><thead><tr><th class="no">No</th><th>Komponen</th><th>Kriteria pemeriksaan</th><th>Hasil</th><th>Keterangan</th></tr></thead><tbody>${rows}</tbody></table></div>`;
   const st=cekStat(doc);
   const H=TB(CEK_H.map((x,i)=>CEK_NA.has(i)&&kd.jenis!=='Kapal/Perahu'?'':row('h',i,x)).join(''));

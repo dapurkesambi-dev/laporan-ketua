@@ -3435,7 +3435,56 @@ document.addEventListener('change', async e=>{ const t=e.target; if(t.id!=='tgFi
     /* PER-SEKOLAH-BANDING: target gram bersih per porsi asli TakarGizi, dibekukan saat PDF dimasukkan */
     simpan('tgTarget', { tanggal:P.tanggal||'', nomor:P.nomor||'', bahan:(P.bahan||[]).filter(b => b && b.nama).map(b => ({ nama:b.nama, gk:+(b.kecil && b.kecil.bersih_g) || 0, gb:+(b.besar && b.besar.bersih_g) || 0 })) });
     isiDariTakarGizi(P);
+    isiKategoriTG(P);   /* KATEGORI-DARI-TG */
   }catch(err){ toast('Gagal membaca PDF: '+err.message); } });
+/* KATEGORI-DARI-TG: setelah PDF TakarGizi dimasukkan, kategori tiap bahan (Persiapan) & menu (Pengolahan, Pemorsian) diisi otomatis bila masih kosong.
+   Sumber: kelompok bahan dari paket (bahan[].kelompok, atau huruf depan kode TKPI), lalu nama menu, lalu bahan yang namanya cocok dengan menu. */
+const KTG_KEL = { karbo:'Karbohidrat', hewani:'Protein Hewani', nabati:'Protein Nabati', sayur:'Sayuran', buah:'Buah' };
+function ktgDariNama(n){
+  n = String(n||'').toUpperCase();
+  if (/\b(TAHU|TEMPE|ONCOM|KACANG MERAH|KACANG HIJAU|KEDELAI)\b/.test(n)) return 'nabati';
+  if (/\b(AYAM|DAGING|SAPI|KAMBING|IKAN|TELUR|TELOR|UDANG|CUMI|KERANG|HATI|BEBEK|ITIK|BANDENG|LELE|TONGKOL|TERI|NILA|PATIN|KEMBUNG|SARDEN|BAKSO|SOSIS|NUGGET|DORI|SALMON|TUNA|RENDANG|SEMUR|OPOR|EMPAL|GEPUK|KORNET)\b/.test(n)) return 'hewani';
+  if (/\b(NASI|BERAS|MIE|MI|BIHUN|SOHUN|KWETIAU|SPAGHETTI|MAKARONI|KENTANG|ROTI|JAGUNG|SINGKONG|UBI|TALAS|LONTONG|KETUPAT|BUBUR|OAT|SEREAL)\b/.test(n)) return 'karbo';
+  if (/\b(BUAH|PISANG|JERUK|SEMANGKA|MELON|PEPAYA|APEL|SALAK|NANAS|NANAS|ANGGUR|MANGGA|JAMBU|PIR|KELENGKENG|RAMBUTAN|DUKU|NAGA|ALPUKAT|SIRSAK)\b/.test(n)) return 'buah';
+  if (/\b(SAYUR|SAYURAN|CAPCAY|CAP CAY|TUMIS|TUMISAN|SOP|SUP|LODEH|ASEM|BAYAM|KANGKUNG|WORTEL|BUNCIS|KOL|KUBIS|SAWI|LABU|TOGE|TAUGE|BROKOLI|KEMBANG KOL|TERONG|KACANG PANJANG|PARE|GAMBAS|OYONG|URAP|PECEL|GADO|SELADA|TIMUN|KETIMUN|LALAP|PAKCOY|JAMUR)\b/.test(n)) return 'sayur';
+  return null;
+}
+function ktgBahan(b){
+  if (!b) return null;
+  if (b.kelompok && KTG_KEL[b.kelompok]) return b.kelompok;
+  if (b.kelompok) return null;   /* lemak/susu/bumbu: bukan kategori menu */
+  const k = { A:'karbo', B:'karbo', C:'nabati', D:'sayur', E:'buah', F:'hewani', G:'hewani', H:'hewani' }[String(b.kode||'').trim().charAt(0).toUpperCase()];
+  return k || ktgDariNama(b.nama);
+}
+function isiKategoriTG(P){
+  try{
+    const bahan = (P.bahan||[]).filter(b => b && b.nama).map(b => ({ nama:String(b.nama).trim(), kel:ktgBahan(b) }));
+    const menuList = (P.menu_item&&P.menu_item.length?P.menu_item:String(P.menu||'').split(/[,;\n]+/)).map(s=>String(s).trim()).filter(Boolean);
+    const kata = s => String(s||'').toUpperCase().replace(/[^A-Z0-9 ]/g,' ').split(/\s+/).filter(w => w.length > 2);
+    const petaMenu = {}, dipakai = new Set();
+    menuList.forEach(m => { const k = ktgDariNama(m); if (k){ petaMenu[m.toUpperCase()] = k; dipakai.add(k); } });
+    menuList.forEach(m => { if (petaMenu[m.toUpperCase()]) return; const w = kata(m);
+      const cocok = bahan.find(b => b.kel && kata(b.nama).some(x => w.includes(x)));
+      if (cocok){ petaMenu[m.toUpperCase()] = cocok.kel; dipakai.add(cocok.kel); } });
+    /* menu yang masih belum ketemu: kalau tinggal satu kelompok bahan yang belum dipakai menu lain, pakai itu */
+    const sisaMenu = menuList.filter(m => !petaMenu[m.toUpperCase()]);
+    const sisaKel = [...new Set(bahan.map(b => b.kel).filter(k => k && !dipakai.has(k)))];
+    if (sisaMenu.length === 1 && sisaKel.length === 1) petaMenu[sisaMenu[0].toUpperCase()] = sisaKel[0];
+    const petaBahan = {}; bahan.forEach(b => { if (b.kel) petaBahan[b.nama.toUpperCase()] = b.kel; });
+    let n = 0;
+    simpanDraf();
+    for (const tim of ['persiapan','pengolahan','pemorsian']){
+      const d = baca('draf.'+tim, null); if (!d || !Array.isArray(d.items)) continue;
+      const peta = tim === 'persiapan' ? petaBahan : petaMenu;
+      d.items.forEach(r => { if (!r || r.kategori) return; const k = peta[String(r.nama||'').trim().toUpperCase()]; if (k && KTG_KEL[k]){ r.kategori = KTG_KEL[k]; n++; } });
+      simpan('draf.'+tim, d);
+    }
+    if (n){ muat(); tampilForm(); renderSemua(); }
+    const belum = menuList.filter(m => !petaMenu[m.toUpperCase()]);
+    if (belum.length) setTimeout(() => toast('Kategori menu ' + belum.join(', ') + ' belum dikenali — pilih manual ya.'), 2600);
+  }catch(e){ console.error(e); }
+}
+
 /* Kebutuhan bahan per sekolah/pos (dari paket PDF TakarGizi, kolom per_sekolah) — tampil di Persiapan */
 /* PER-SEKOLAH-BANDING: tabel kebutuhan per sekolah/pos untuk ketiga tim.
    Angka besar = TARGET (tetap): Persiapan dari gram bersih TakarGizi; Pengolahan & Pemorsian dari target per porsi.
