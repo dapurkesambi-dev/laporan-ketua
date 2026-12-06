@@ -2,7 +2,8 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><script>/* TAMPILAN-LAPTOP: di HP tampil sama seperti laptop (lebar 1100 px, bisa dicubit untuk memperbesar). Ubah di Pengaturan > Umum. */(function(){var v='laptop';try{v=JSON.parse(localStorage.getItem('prod.tampilanHP')||'"laptop"')||'laptop';}catch(e){}if(window.parent!==window)return;if(v==='laptop'&&Math.min(screen.width,screen.height)<900){var m=document.querySelector('meta[name=viewport]');if(m)m.setAttribute('content','width=1100, viewport-fit=cover');document.documentElement.classList.add('vp-laptop');}})();</script>
+
 <title>Laporan Ketua Tim Dapur Kesambi</title>
 <meta name="description" content="Laporan Tim Persiapan, Pengolahan dan Pemorsian — SPPG Dapur Kesambi">
 <meta name="theme-color" content="#e3f5ec">
@@ -3692,6 +3693,9 @@ document.addEventListener('change', e => { const t = e.target; if (!t || t.id !=
   const v = t.value.trim(); simpan('folderPdf', v);
   const i = document.getElementById('atFolderInfo'); if (i) i.textContent = folderPdfId() ? '✅ Tersimpan. PDF berikutnya disimpan ke folder ini (per tim & per bulan).' : v ? '⚠️ Link tidak dikenali — salin link folder dari Google Drive (…/drive/folders/…).' : 'Dikosongkan — memakai folder arsip bawaan.';
   toast(v ? 'Folder arsip PDF disimpan' : 'Folder arsip PDF dikosongkan'); });
+
+/* TAMPILAN-LAPTOP: ganti tampilan di HP dari Pengaturan */
+document.addEventListener('change', e => { const t = e.target; if (!t || t.id !== 'atTampil') return; simpan('tampilanHP', t.value); toast('Tampilan diganti — memuat ulang…'); setTimeout(() => location.reload(), 600); });
 function renderAtur(tab){
   let d = document.getElementById('aturDlg');
   if (!d){ d = document.createElement('dialog'); d.id = 'aturDlg'; d.className = 'peta petaDlg aturDlg'; document.body.appendChild(d); }
@@ -3701,6 +3705,7 @@ function renderAtur(tab){
     umum: `<div class="at-sec"><div class="at-hint">Pengaturan ini berlaku di HP ini. Sandi melindungi Pengaturan & Datasheet semua aplikasi (terbuka 10 menit setelah sandi benar).</div>
       <button type="button" class="at-btn s" id="atGantiSandi">🔑 Ganti sandi Pengaturan</button>
       <div class="at-hint">Penyimpanan data & PDF (Apps Script): ${BACKUP_URL ? 'tersambung' : 'belum disetel'}.</div>
+      <div class="at-row"><label for="atTampil">📱 Tampilan di HP</label><select id="atTampil"><option value="laptop"${(baca('tampilanHP','laptop')||'laptop') === 'laptop' ? ' selected' : ''}>Sama seperti laptop (perbesar dengan mencubit layar)</option><option value="hp"${baca('tampilanHP','laptop') === 'hp' ? ' selected' : ''}>Versi HP (huruf besar, menu ☰)</option></select></div>
       <div class="at-row"><label for="atFolder">📁 Link folder Google Drive untuk arsip PDF</label><input id="atFolder" type="url" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://drive.google.com/drive/folders/…" value="${esc(folderPdfLink())}"></div>
       <div class="at-hint" id="atFolderInfo">${folderPdfId() ? '✅ Semua PDF (Persiapan, Pengolahan, Pemorsian, Cuci Ompreng) disimpan otomatis ke folder ini, dipisah per tim & per bulan.' : folderPdfLink() ? '⚠️ Link tidak dikenali — salin link folder dari Google Drive (…/drive/folders/…).' : 'Kosongkan untuk memakai folder arsip bawaan (ARSIP PDF PRODUKSI / LKPCO).'} PDF ikut tersimpan setiap kali laporan dibuat dan saat dibagikan ke WhatsApp.</div></div>`,
     produksi: `<div class="at-sec">${kol('produksi')}<div class="at-hint">Kosongkan untuk memakai spreadsheet DATA PENELITIAN GIZI otomatis${A && A.url ? ' (sudah terdeteksi)' : ' (muncul setelah Apps Script terbaru dipasang)'}.</div>
