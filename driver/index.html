@@ -610,9 +610,9 @@ async function stamp(x,W,H,cap){const u=W/100,now=new Date(),hm=String(now.getHo
   x.font=`${u*2.4}px sans-serif`;x.fillStyle='rgba(255,255,255,.85)';x.fillText('Kode foto: '+Math.random().toString(36).slice(2,8).toUpperCase()+' · '+mob().kode,u*4,H-u*1.5)}
 const fmtD=d=>d.toLocaleDateString('id-ID',{weekday:'long',day:'2-digit',month:'2-digit',year:'numeric'});
 async function shrink(f,cap){const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=URL.createObjectURL(f)});
-  const k=Math.min(1,1280/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+  const k=Math.min(1,960/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
   const x=c.getContext('2d');x.drawImage(img,0,0,c.width,c.height);await stamp(x,c.width,c.height,cap);
-  return await new Promise(ok=>c.toBlob(b=>ok(b),'image/jpeg',0.72))}
+  return await new Promise(ok=>c.toBlob(b=>ok(b),'image/jpeg',0.6))}
 function phCap(path){const p=path.split(':'),S1=id=>byId(+id)||{};const al=id=>{const s=S1(id);return [s.nama||id, s.jarak?('Jarak dari SPPG ± '+s.jarak+' km'):''].filter(Boolean)};
   if(p[0]==='fA')return{t:'KM AWAL',l:[doc.odoA?'Odometer: '+doc.odoA+' km':'Odometer awal',mob().nama]};
   if(p[0]==='fB')return{t:'KM AKHIR',l:[doc.odoB?'Odometer: '+doc.odoB+' km':'Odometer akhir',mob().nama]};
@@ -915,6 +915,85 @@ document.addEventListener('click',function(e){
  d.querySelector('.cd-ya').onclick=function(){d.close();lolos=b;b.click();};
  if(d.showModal)d.showModal();else if(confirm('Laporan langsung terkirim ke Google Drive. Kalau ada yang salah, perbaiki lalu buat laporan lagi (rekap memakai laporan terakhir). Lanjut?')){lolos=b;b.click();}
 },true);})();</script>
+<style>
+#ucPil{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:2147483000;width:min(440px,calc(100% - 24px));box-sizing:border-box;border-radius:14px;padding:10px 14px 11px;font:600 14px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:none}
+#ucPil.on{display:block}
+#ucPil .uc-t{display:flex;align-items:center;gap:8px;justify-content:space-between}
+#ucPil .uc-p{font-variant-numeric:tabular-nums;font-weight:800}
+#ucPil .uc-s{font-size:12px;font-weight:500;margin-top:2px}
+#ucPil .uc-b{height:6px;border-radius:4px;margin-top:7px;overflow:hidden}
+#ucPil .uc-b i{display:block;height:100%;width:0;border-radius:4px;transition:width .25s}
+#ucPil.proses .uc-b i{width:100%!important;background-size:200% 100%;animation:ucGeser 1.2s linear infinite}
+@keyframes ucGeser{from{background-position:200% 0}to{background-position:0 0}}</style>
+<script>(function(){/* UNGGAH-CEPAT */
+if (window.__unggahCepat) return; window.__unggahCepat = 1;
+var GS = /^https:\/\/script\.google\.com\/macros\/s\/[^\/]+\/exec/;
+var URL_BAWAAN = 'https://script.google.com/macros/s/AKfycbzkl3-52VXG-SGVwdQDm2bKzjacVB-SHHuhP3zyU3NvZlCwMELssd_XxVGfGV4YFHlriA/exec';
+var asli = window.fetch ? window.fetch.bind(window) : null;
+function urlGS(){
+  try{ if (typeof BACKUP_URL === 'string' && GS.test(BACKUP_URL)) return BACKUP_URL; }catch(e){}
+  try{ if (typeof SET !== 'undefined' && SET && GS.test(SET.url || '')) return SET.url; }catch(e){}
+  return URL_BAWAAN;
+}
+/* 1) Bangunkan Apps Script lebih awal (paling sering sekali per 4 menit, dibagi semua aplikasi di HP ini) */
+function panaskan(){
+  try{
+    if (!asli || navigator.onLine === false || document.visibilityState === 'hidden') return;
+    var k = 'kt.gsHangat', t = +localStorage.getItem(k) || 0; if (Date.now() - t < 240000) return;
+    localStorage.setItem(k, String(Date.now()));
+    asli(urlGS() + '?aksi=hangat&t=' + Date.now(), { mode:'no-cors', cache:'no-store' }).catch(function(){});
+  }catch(e){}
+}
+setTimeout(panaskan, 1500);
+document.addEventListener('visibilitychange', panaskan);
+window.addEventListener('online', panaskan);
+['pointerdown', 'keydown'].forEach(function(n){ document.addEventListener(n, panaskan, { passive:true, capture:true }); });
+/* 2) Tampilkan persen unggahan PDF */
+var jalan = 0, tutupT = null;
+function pil(){
+  var p = document.getElementById('ucPil'); if (p) return p;
+  p = document.createElement('div'); p.id = 'ucPil'; p.setAttribute('role', 'status'); p.setAttribute('aria-live', 'polite');
+  p.innerHTML = '<div class="uc-t"><span class="uc-j"></span><span class="uc-p"></span></div><div class="uc-s"></div><div class="uc-b"><i></i></div>';
+  (document.body || document.documentElement).appendChild(p); return p;
+}
+function tampil(judul, persen, sub, kelas){
+  var p = pil(); clearTimeout(tutupT);
+  p.className = 'on' + (kelas ? ' ' + kelas : '');
+  p.querySelector('.uc-j').textContent = judul;
+  p.querySelector('.uc-p').textContent = persen == null ? '' : persen + '%';
+  p.querySelector('.uc-s').textContent = sub || '';
+  p.querySelector('.uc-b i').style.width = (persen == null ? 0 : persen) + '%';
+}
+function tutup(lambat){ clearTimeout(tutupT); tutupT = setTimeout(function(){ var p = document.getElementById('ucPil'); if (p && !jalan) p.className = ''; }, lambat || 0); }
+function mb(n){ return (n / 1048576).toLocaleString('id-ID', { maximumFractionDigits:1 }) + ' MB'; }
+if (asli) window.fetch = function(input, init){
+  var u = typeof input === 'string' ? input : (input && input.url) || '';
+  init = init || {};
+  if (!GS.test(u) || String(init.method || 'GET').toUpperCase() !== 'POST' || typeof init.body !== 'string' || init.body.length < 20000 || typeof XMLHttpRequest === 'undefined') return asli(input, init);
+  return new Promise(function(ok, gagal){
+    var x = new XMLHttpRequest(), total = init.body.length;
+    jalan++;
+    tampil('☁ Mengunggah PDF ke Drive…', 0, 'Ukuran ± ' + mb(total) + ' — boleh lanjut mengisi, jangan tutup aplikasi');
+    x.open('POST', u, true);
+    x.upload.onprogress = function(e){
+      var n = e.lengthComputable ? e.total : total, pr = Math.min(99, Math.round(e.loaded / n * 100));
+      if (pr < 99) tampil('☁ Mengunggah PDF ke Drive…', pr, mb(e.loaded) + ' dari ' + mb(n) + ' — boleh lanjut mengisi, jangan tutup aplikasi');
+      else tampil('⏳ Disimpan Google Drive…', null, 'Terkirim. Google sedang menyimpan file & mencatat ke spreadsheet', 'proses');
+    };
+    x.upload.onload = function(){ tampil('⏳ Disimpan Google Drive…', null, 'Terkirim. Google sedang menyimpan file & mencatat ke spreadsheet', 'proses'); };
+    x.onload = function(){
+      jalan--;
+      var oke = x.status >= 200 && x.status < 300;
+      try{ oke = oke && JSON.parse(x.responseText).ok !== false; }catch(e){}
+      if (oke){ tampil('✓ Tersimpan di Google Drive', 100, '', 'ok'); tutup(2500); } else tutup(0);
+      try{ ok(new Response(x.responseText, { status: x.status >= 200 && x.status <= 599 ? x.status : 200, headers:{ 'Content-Type':'application/json' } })); }
+      catch(e){ ok({ ok:true, status:200, json:function(){ return Promise.resolve(JSON.parse(x.responseText)); }, text:function(){ return Promise.resolve(x.responseText); } }); }
+    };
+    x.onerror = x.ontimeout = x.onabort = function(){ jalan--; tutup(0); gagal(new TypeError('Failed to fetch')); };
+    x.send(init.body);
+  });
+};
+})();</script>
 <style id="ktGelap" media="not all">/* TEMA-KT: gaya mode gelap, aktif hanya bila Tema gelap dinyalakan */
 :root{color-scheme:dark;--bg:#191919;--side:#191919;--card:#252525;--card2:#202020;--ink:#faf9f5;--ink2:#e8e6dc;--mute:#a3a3a3;--line:#303030;--line2:#3a3a3a;--acc:#d97757;--acch:#c6613f;--lav:#2c2c2c;--lavd:#f0eee6;--ok:#7bc496;--bad:#f2867a}
 html,body{background:var(--bg)!important;color:var(--ink)!important}
@@ -1038,7 +1117,14 @@ html.tema-gelap #bawahDrv button.rw{background:#252525;color:#e4dcff;border-colo
 #cekDuluDlg .cd-ya{background:#2f8f6b;color:#fff;border:1.5px solid #2f8f6b}
 html.tema-gelap #cekDuluDlg{background:#1f1f1f;color:#eee}
 html.tema-gelap #cekDuluDlg ul{color:#ccc}
-html.tema-gelap #cekDuluDlg .cd-cek{background:#252525;color:#e4dcff;border-color:#3a3a3a}</style>
+html.tema-gelap #cekDuluDlg .cd-cek{background:#252525;color:#e4dcff;border-color:#3a3a3a}
+#ucPil{background:#2f2a44;color:#fff;box-shadow:0 10px 30px rgba(20,16,40,.35)}
+#ucPil .uc-p{color:#ffd34d}
+#ucPil .uc-s{color:#d9d3f0}
+#ucPil .uc-b{background:rgba(255,255,255,.18)}
+#ucPil .uc-b i{background:#7ee0b0}
+#ucPil.proses .uc-b i{background:linear-gradient(90deg,#7ee0b0 0,#c8f5de 50%,#7ee0b0 100%)}
+#ucPil.ok{background:#1d5b40}</style>
 <style>/* TEMA-KT: di dalam aplikasi Laporan Ketua Tim, menu samping aplikasi ini disembunyikan */html.kt-dalam #side,html.kt-dalam aside,html.kt-dalam #sideTog,html.kt-dalam #sideOpen,html.kt-dalam .mob,html.kt-dalam #menuBtn,html.kt-dalam .scrim,html.kt-dalam #scrim{display:none!important}html.kt-dalam main{margin-left:0!important}html.kt-dalam body{padding-left:0!important}</style>
 <script>(function(){/* TEMA-KT */var d=document.documentElement,dalam=window.parent!==window&&/[?&]dalam=1/.test(location.search);if(dalam)d.classList.add("kt-dalam");function pakai(g){var s=document.getElementById("ktGelap");if(s)s.media=g?"all":"not all";d.classList.toggle("tema-gelap",g);var m=document.querySelector("meta[name=theme-color]");if(m)m.content=g?"#191919":"#e3f5ec";}function gelapNya(){if(dalam){try{return window.parent.document.documentElement.classList.contains("tema-gelap");}catch(e){}}try{var v=localStorage.getItem("prod.gelap");return !!(v&&JSON.parse(v));}catch(e){return false;}}function cek(){pakai(gelapNya());}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",cek);else cek();if(dalam){try{new MutationObserver(cek).observe(window.parent.document.documentElement,{attributes:true,attributeFilter:["class"]});}catch(e){}}window.addEventListener("storage",function(e){if(e.key==="prod.gelap")cek();});})();</script>
 <style>/* KB-DAFTAR: Kebersihan di HP = daftar ringkas seperti tabel (nomor | nama, pilihan, catatan + foto + hapus satu baris) */

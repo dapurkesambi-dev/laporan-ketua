@@ -2148,7 +2148,7 @@ function kompresFoto(file){
     rd.onload = e => {
       const img = new Image();
       img.onload = () => {
-        const maxW = 800, skala = Math.min(1, maxW / img.width);
+        const maxW = 720, skala = Math.min(1, maxW / img.width);
         const w = Math.max(1, Math.round(img.width * skala)), h = Math.max(1, Math.round(img.height * skala));
         const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
         const g = cv.getContext('2d'); g.drawImage(img, 0, 0, w, h);
@@ -2173,7 +2173,7 @@ function kompresFoto(file){
           g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.font = fJam; g.fillText(jam, bx + pad, by + bh / 2 + u * 0.08);
           g.font = fTks; const xt = bx + pad + wJam + u * 0.8; g.fillText(tgl, xt, by + bh * 0.33); g.fillStyle = 'rgba(255,255,255,.88)'; g.fillText(ket, xt, by + bh * 0.68);
         }catch(err){}
-        resolve(cv.toDataURL('image/jpeg', 0.6));
+        resolve(cv.toDataURL('image/jpeg', 0.5));
       };
       img.onerror = () => reject(new Error('gagal baca gambar'));
       img.src = e.target.result;
@@ -4651,5 +4651,86 @@ document.addEventListener('click',function(e){
  d.querySelector('.cd-ya').onclick=function(){d.close();lolos=b;b.click();};
  if(d.showModal)d.showModal();else if(confirm('Laporan langsung terkirim ke Google Drive. Kalau ada yang salah, perbaiki lalu buat laporan lagi (rekap memakai laporan terakhir). Lanjut?')){lolos=b;b.click();}
 },true);})();</script>
+<style>/* UNGGAH-CEPAT: persen unggahan PDF ke Google Drive + Apps Script dibangunkan lebih awal */
+#ucPil{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:2147483000;width:min(440px,calc(100% - 24px));box-sizing:border-box;background:#2f2a44;color:#fff;border-radius:14px;padding:10px 14px 11px;box-shadow:0 10px 30px rgba(20,16,40,.35);font:600 14px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:none}
+#ucPil.on{display:block}
+#ucPil .uc-t{display:flex;align-items:center;gap:8px;justify-content:space-between}
+#ucPil .uc-p{font-variant-numeric:tabular-nums;font-weight:800;color:#ffd34d}
+#ucPil .uc-s{font-size:12px;font-weight:500;color:#d9d3f0;margin-top:2px}
+#ucPil .uc-b{height:6px;border-radius:4px;background:rgba(255,255,255,.18);margin-top:7px;overflow:hidden}
+#ucPil .uc-b i{display:block;height:100%;width:0;background:#7ee0b0;border-radius:4px;transition:width .25s}
+#ucPil.proses .uc-b i{width:100%!important;background:linear-gradient(90deg,#7ee0b0 0,#c8f5de 50%,#7ee0b0 100%);background-size:200% 100%;animation:ucGeser 1.2s linear infinite}
+#ucPil.ok{background:#1d5b40}
+@keyframes ucGeser{from{background-position:200% 0}to{background-position:0 0}}
+</style>
+<script>(function(){/* UNGGAH-CEPAT */
+if (window.__unggahCepat) return; window.__unggahCepat = 1;
+var GS = /^https:\/\/script\.google\.com\/macros\/s\/[^\/]+\/exec/;
+var URL_BAWAAN = 'https://script.google.com/macros/s/AKfycbzkl3-52VXG-SGVwdQDm2bKzjacVB-SHHuhP3zyU3NvZlCwMELssd_XxVGfGV4YFHlriA/exec';
+var asli = window.fetch ? window.fetch.bind(window) : null;
+function urlGS(){
+  try{ if (typeof BACKUP_URL === 'string' && GS.test(BACKUP_URL)) return BACKUP_URL; }catch(e){}
+  try{ if (typeof SET !== 'undefined' && SET && GS.test(SET.url || '')) return SET.url; }catch(e){}
+  return URL_BAWAAN;
+}
+/* 1) Bangunkan Apps Script lebih awal (paling sering sekali per 4 menit, dibagi semua aplikasi di HP ini) */
+function panaskan(){
+  try{
+    if (!asli || navigator.onLine === false || document.visibilityState === 'hidden') return;
+    var k = 'kt.gsHangat', t = +localStorage.getItem(k) || 0; if (Date.now() - t < 240000) return;
+    localStorage.setItem(k, String(Date.now()));
+    asli(urlGS() + '?aksi=hangat&t=' + Date.now(), { mode:'no-cors', cache:'no-store' }).catch(function(){});
+  }catch(e){}
+}
+setTimeout(panaskan, 1500);
+document.addEventListener('visibilitychange', panaskan);
+window.addEventListener('online', panaskan);
+['pointerdown', 'keydown'].forEach(function(n){ document.addEventListener(n, panaskan, { passive:true, capture:true }); });
+/* 2) Tampilkan persen unggahan PDF */
+var jalan = 0, tutupT = null;
+function pil(){
+  var p = document.getElementById('ucPil'); if (p) return p;
+  p = document.createElement('div'); p.id = 'ucPil'; p.setAttribute('role', 'status'); p.setAttribute('aria-live', 'polite');
+  p.innerHTML = '<div class="uc-t"><span class="uc-j"></span><span class="uc-p"></span></div><div class="uc-s"></div><div class="uc-b"><i></i></div>';
+  (document.body || document.documentElement).appendChild(p); return p;
+}
+function tampil(judul, persen, sub, kelas){
+  var p = pil(); clearTimeout(tutupT);
+  p.className = 'on' + (kelas ? ' ' + kelas : '');
+  p.querySelector('.uc-j').textContent = judul;
+  p.querySelector('.uc-p').textContent = persen == null ? '' : persen + '%';
+  p.querySelector('.uc-s').textContent = sub || '';
+  p.querySelector('.uc-b i').style.width = (persen == null ? 0 : persen) + '%';
+}
+function tutup(lambat){ clearTimeout(tutupT); tutupT = setTimeout(function(){ var p = document.getElementById('ucPil'); if (p && !jalan) p.className = ''; }, lambat || 0); }
+function mb(n){ return (n / 1048576).toLocaleString('id-ID', { maximumFractionDigits:1 }) + ' MB'; }
+if (asli) window.fetch = function(input, init){
+  var u = typeof input === 'string' ? input : (input && input.url) || '';
+  init = init || {};
+  if (!GS.test(u) || String(init.method || 'GET').toUpperCase() !== 'POST' || typeof init.body !== 'string' || init.body.length < 20000 || typeof XMLHttpRequest === 'undefined') return asli(input, init);
+  return new Promise(function(ok, gagal){
+    var x = new XMLHttpRequest(), total = init.body.length;
+    jalan++;
+    tampil('☁ Mengunggah PDF ke Drive…', 0, 'Ukuran ± ' + mb(total) + ' — boleh lanjut mengisi, jangan tutup aplikasi');
+    x.open('POST', u, true);
+    x.upload.onprogress = function(e){
+      var n = e.lengthComputable ? e.total : total, pr = Math.min(99, Math.round(e.loaded / n * 100));
+      if (pr < 99) tampil('☁ Mengunggah PDF ke Drive…', pr, mb(e.loaded) + ' dari ' + mb(n) + ' — boleh lanjut mengisi, jangan tutup aplikasi');
+      else tampil('⏳ Disimpan Google Drive…', null, 'Terkirim. Google sedang menyimpan file & mencatat ke spreadsheet', 'proses');
+    };
+    x.upload.onload = function(){ tampil('⏳ Disimpan Google Drive…', null, 'Terkirim. Google sedang menyimpan file & mencatat ke spreadsheet', 'proses'); };
+    x.onload = function(){
+      jalan--;
+      var oke = x.status >= 200 && x.status < 300;
+      try{ oke = oke && JSON.parse(x.responseText).ok !== false; }catch(e){}
+      if (oke){ tampil('✓ Tersimpan di Google Drive', 100, '', 'ok'); tutup(2500); } else tutup(0);
+      try{ ok(new Response(x.responseText, { status: x.status >= 200 && x.status <= 599 ? x.status : 200, headers:{ 'Content-Type':'application/json' } })); }
+      catch(e){ ok({ ok:true, status:200, json:function(){ return Promise.resolve(JSON.parse(x.responseText)); }, text:function(){ return Promise.resolve(x.responseText); } }); }
+    };
+    x.onerror = x.ontimeout = x.onabort = function(){ jalan--; tutup(0); gagal(new TypeError('Failed to fetch')); };
+    x.send(init.body);
+  });
+};
+})();</script>
 </body>
 </html>
