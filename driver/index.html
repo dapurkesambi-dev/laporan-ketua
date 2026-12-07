@@ -858,7 +858,64 @@ function sendDrive(r){const b64=r.pdf.output('datauristring').split(',')[1];cons
 }
 
 try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js').catch(()=>{})}catch(e){}
-</script><style id="ktGelap" media="not all">/* TEMA-KT: gaya mode gelap, aktif hanya bila Tema gelap dinyalakan */
+</script><style>
+.hseg button[data-ck]{touch-action:none;user-select:none;-webkit-user-select:none}
+#bawahDrv{margin:18px 0 28px;display:flex;flex-direction:column;gap:8px}
+html body #bawahDrv button:not(#z){width:100%;min-height:48px;border-radius:14px;font:inherit;font-weight:700;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+html body #bawahDrv button.rw:not(#z){min-height:44px}
+#bawahDrv small{text-align:center;font-size:12.5px}
+.seret-tip{font-size:12px;margin:2px 0 8px}</style>
+<script>(function(){
+/* SERET-HASIL: tekan Memenuhi/Tidak lalu seret ke bawah/atas -> baris lain ikut terisi sama */
+var nilai=null,awal=null,sudah=null;
+function btn(x,y){var el=document.elementFromPoint(x,y);return el&&el.closest?el.closest('.hseg button[data-ck]'):null;}
+function baris(b){var p=b.dataset.ck.split(':');return p[0]+':'+p[1];}
+function set(row){var t=document.querySelector('.hseg button[data-ck="'+row+':'+nilai+'"]');if(t&&!t.classList.contains('on'))t.click();}
+document.addEventListener('pointerdown',function(e){var b=e.target.closest&&e.target.closest('.hseg button[data-ck]');if(!b)return;nilai=b.dataset.ck.split(':').pop();awal=baris(b);sudah={};sudah[awal]=1;},true);
+document.addEventListener('pointermove',function(e){if(!nilai)return;var b=btn(e.clientX,e.clientY);if(!b)return;var r=baris(b);if(sudah[r])return;
+  if(sudah[awal]===1){sudah[awal]=2;set(awal);}sudah[r]=2;set(r);if(e.cancelable)e.preventDefault();},{passive:false});
+function selesai(){if(nilai&&sudah&&sudah[awal]===2){var stop=function(ev){ev.stopPropagation();ev.preventDefault();document.removeEventListener('click',stop,true);};document.addEventListener('click',stop,true);setTimeout(function(){document.removeEventListener('click',stop,true);},250);setTimeout(function(){nilai=null;},0);}else nilai=null;}
+document.addEventListener('pointerup',selesai,true);document.addEventListener('pointercancel',function(){nilai=null;},true);
+/* BAWAH-DRIVER: tombol Tarik laporan di bawah halaman + Riwayat */
+function tip(){var h=document.querySelector('table.ctab:not(.tlt)')||document.querySelector('.ctab');if(h&&!document.getElementById('seretTip')){var t=document.createElement('div');t.id='seretTip';t.className='seret-tip';t.textContent='Tips: tekan ✓ Memenuhi (atau ✕ Tidak) lalu seret ke bawah untuk mengisi banyak baris sekaligus.';h.parentNode.insertBefore(t,h);}}
+function pasang(){tip();var c=document.getElementById('cat');var kartu=c&&c.closest('section, .card, div');if(!kartu||document.getElementById('bawahDrv'))return;
+  while(kartu.parentElement&&kartu.parentElement.tagName!=='MAIN')kartu=kartu.parentElement;
+  var d=document.createElement('div');d.id='bawahDrv';
+  d.innerHTML='<button type="button" class="pdf">📄 Tarik laporan (PDF)</button><small>Tanda tangan, lalu PDF dibuat dan bisa diarsipkan ke Drive.</small><button type="button" class="rw">🕘 Lihat riwayat laporan</button>';
+  d.querySelector('.pdf').onclick=function(){var b=document.getElementById('pdfH');if(b)b.click();};
+  d.querySelector('.rw').onclick=function(){try{var x=window.parent.document.getElementById('sideRiwayat');if(x)x.click();}catch(e){}};
+  kartu.insertAdjacentElement('afterend',d);
+  var h=document.querySelector('table.ctab:not(.tlt)')||document.querySelector('.ctab');if(h&&!document.getElementById('seretTip')){var t=document.createElement('div');t.id='seretTip';t.className='seret-tip';t.textContent='Tips: tekan ✓ Memenuhi (atau ✕ Tidak) lalu seret ke bawah untuk mengisi banyak baris sekaligus.';h.parentNode.insertBefore(t,h);}}
+setInterval(pasang,1000);pasang();})();</script>
+<style>
+#cekDuluDlg{border-radius:18px;padding:22px 22px 18px;max-width:440px;width:calc(100% - 32px);font-family:inherit}
+#cekDuluDlg .cd-ic{font-size:34px;line-height:1;text-align:center}
+#cekDuluDlg b.cd-j{display:block;text-align:center;font-size:18px;margin:8px 0 10px}
+#cekDuluDlg ul{margin:0 0 14px;padding-left:20px;font-size:14px;line-height:1.5}
+#cekDuluDlg li{margin:4px 0}
+#cekDuluDlg .cd-bt{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#cekDuluDlg button{min-height:46px;border-radius:12px;font:inherit;font-weight:800;font-size:15px;cursor:pointer}</style>
+<script>(function(){/* CEK-DULU */
+var TOMBOL='#btnBuat,#btnKirim,#sigOk,[data-kb="drive"],#kbDriveIn,#kbDriveSide';
+var lolos=null;
+function dlg(){var d=document.getElementById('cekDuluDlg');if(d)return d;d=document.createElement('dialog');d.id='cekDuluDlg';
+ d.innerHTML='<div class="cd-ic">🔎</div><b class="cd-j">Sudah dicek lagi?</b><ul>'+
+ '<li>Begitu laporan dibuat, PDF dan datanya <b>langsung terkirim otomatis</b> ke folder Google Drive dan spreadsheet rekap.</li>'+
+ '<li>Periksa lagi angka timbangan, jumlah porsi, nama, dan tanggal.</li>'+
+ '<li>Kalau nanti ada yang salah: perbaiki isiannya, lalu <b>buat laporan lagi</b>. Rekap hanya memakai <b>laporan terakhir</b> untuk tanggal itu.</li></ul>'+
+ '<div class="cd-bt"><button type="button" class="cd-cek">Cek lagi</button><button type="button" class="cd-ya">Ya, buat laporan</button></div>';
+ document.body.appendChild(d);return d;}
+document.addEventListener('click',function(e){
+ var b=e.target.closest&&e.target.closest(TOMBOL);if(!b||b.disabled)return;
+ if(b.id==='sigOk'){var a=document.getElementById('oA');if(a&&!a.checked)return;}   /* Driver: hanya bila diarsipkan ke Drive */
+ if(lolos===b){lolos=null;return;}
+ e.preventDefault();e.stopImmediatePropagation();
+ var d=dlg();
+ d.querySelector('.cd-cek').onclick=function(){d.close();};
+ d.querySelector('.cd-ya').onclick=function(){d.close();lolos=b;b.click();};
+ if(d.showModal)d.showModal();else if(confirm('Laporan langsung terkirim ke Google Drive. Kalau ada yang salah, perbaiki lalu buat laporan lagi (rekap memakai laporan terakhir). Lanjut?')){lolos=b;b.click();}
+},true);})();</script>
+<style id="ktGelap" media="not all">/* TEMA-KT: gaya mode gelap, aktif hanya bila Tema gelap dinyalakan */
 :root{color-scheme:dark;--bg:#191919;--side:#191919;--card:#252525;--card2:#202020;--ink:#faf9f5;--ink2:#e8e6dc;--mute:#a3a3a3;--line:#303030;--line2:#3a3a3a;--acc:#d97757;--acch:#c6613f;--lav:#2c2c2c;--lavd:#f0eee6;--ok:#7bc496;--bad:#f2867a}
 html,body{background:var(--bg)!important;color:var(--ink)!important}
 #side{background:var(--side)!important;border-right:1px solid var(--line)!important}
@@ -967,7 +1024,21 @@ dialog,.sheet,.modal{background:var(--card)!important;color:var(--ink)!important
 .dchk{background:linear-gradient(135deg,#3fb98a,#2bb0b3);color:#fff;box-shadow:0 0 30px rgba(63,185,138,.35)}
 .dstat{background:#1d3a2f;border:1px solid #2c5a47;color:#6fd6a8}
 .dbtn{border:1px solid var(--line);background:#1f1f1f;color:var(--ink)}
-.dbtn.wa{background:#25d366;border-color:#25d366;color:#fff;box-shadow:0 6px 22px rgba(37,211,102,.25)}</style>
+.dbtn.wa{background:#25d366;border-color:#25d366;color:#fff;box-shadow:0 6px 22px rgba(37,211,102,.25)}
+html body #bawahDrv button:not(#z){border:0;background:#2f8f6b;color:#fff}
+html body #bawahDrv button.rw:not(#z){background:#fff;color:#4b3b9a;border:1.5px solid #c9bcff}
+#bawahDrv small{color:var(--mute,#6b6585)}
+.seret-tip{color:var(--mute,#6b6585)}
+html.tema-gelap #bawahDrv button.rw{background:#252525;color:#e4dcff;border-color:#3a3a3a}
+#cekDuluDlg{border:0;background:#fff;color:#1f1b2e;box-shadow:0 20px 50px rgba(30,20,70,.3)}
+#cekDuluDlg::backdrop{background:rgba(20,16,40,.5)}
+#cekDuluDlg b.cd-j{color:#4b3b9a}
+#cekDuluDlg ul{color:#3d3757}
+#cekDuluDlg .cd-cek{background:#fff;color:#4b3b9a;border:1.5px solid #c9bcff}
+#cekDuluDlg .cd-ya{background:#2f8f6b;color:#fff;border:1.5px solid #2f8f6b}
+html.tema-gelap #cekDuluDlg{background:#1f1f1f;color:#eee}
+html.tema-gelap #cekDuluDlg ul{color:#ccc}
+html.tema-gelap #cekDuluDlg .cd-cek{background:#252525;color:#e4dcff;border-color:#3a3a3a}</style>
 <style>/* TEMA-KT: di dalam aplikasi Laporan Ketua Tim, menu samping aplikasi ini disembunyikan */html.kt-dalam #side,html.kt-dalam aside,html.kt-dalam #sideTog,html.kt-dalam #sideOpen,html.kt-dalam .mob,html.kt-dalam #menuBtn,html.kt-dalam .scrim,html.kt-dalam #scrim{display:none!important}html.kt-dalam main{margin-left:0!important}html.kt-dalam body{padding-left:0!important}</style>
 <script>(function(){/* TEMA-KT */var d=document.documentElement,dalam=window.parent!==window&&/[?&]dalam=1/.test(location.search);if(dalam)d.classList.add("kt-dalam");function pakai(g){var s=document.getElementById("ktGelap");if(s)s.media=g?"all":"not all";d.classList.toggle("tema-gelap",g);var m=document.querySelector("meta[name=theme-color]");if(m)m.content=g?"#191919":"#e3f5ec";}function gelapNya(){if(dalam){try{return window.parent.document.documentElement.classList.contains("tema-gelap");}catch(e){}}try{var v=localStorage.getItem("prod.gelap");return !!(v&&JSON.parse(v));}catch(e){return false;}}function cek(){pakai(gelapNya());}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",cek);else cek();if(dalam){try{new MutationObserver(cek).observe(window.parent.document.documentElement,{attributes:true,attributeFilter:["class"]});}catch(e){}}window.addEventListener("storage",function(e){if(e.key==="prod.gelap")cek();});})();</script>
 <style>/* KB-DAFTAR: Kebersihan di HP = daftar ringkas seperti tabel (nomor | nama, pilihan, catatan + foto + hapus satu baris) */

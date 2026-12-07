@@ -2502,7 +2502,7 @@ function tampilPdf(d, fotos){
           <button class="btn s" type="button" id="btnXls">📊 Unduh Excel</button><button class="btn s" type="button" id="btnDoc">📝 Unduh Word</button><a class="btn p" id="btnWaTeks" target="_blank" rel="noopener" style="background:#25D366;border-color:#25D366">💬 Kirim ke grup WhatsApp + PDF</a>
         </div>`;
       const cap = captionRingkas(window.L_CUCI, tglPanjang(d.tanggal, true), d.petugas), namaE = nama.replace(/\.pdf$/i, '');
-      if (bisaBagi) $('#btnBagi').onclick = () => navigator.share({files:[file], title:nama, text:cap}).catch(()=>{});
+      const bBagi = $('#btnBagi'); if (bisaBagi && bBagi) bBagi.onclick = () => navigator.share({files:[file], title:nama, text:cap}).catch(()=>{});   /* FIX-BAGI-NULL */
       $('#btnWaTeks').href = 'https://wa.me/?text=' + encodeURIComponent(cap);
       window.__waPdf = { file, url: pdfUrl, cap };  /* WA-PDF */
       $('#btnXls').onclick = async () => { try{ await unduhExcelLaporan(window.L_CUCI, namaE); }catch(e){ alert('Excel gagal dibuat: ' + e.message); } };
@@ -3071,5 +3071,43 @@ window.RW = RW;
   try{ renderTim(); }catch(e){}
 })();
 </script>
+<style>/* CUCI-FOKUS-SISA: sorotan fokus mengikuti kotak sisa (bukan kotak dalam) + penanda merah Penanganan hilang setelah dipilih */
+.kt-tab .u input:focus,.kt-tab .u input:focus-visible{background:transparent!important;box-shadow:none!important;outline:none!important}
+.kt-tab .u:focus-within{border-color:var(--fokus,#2563eb)!important;box-shadow:0 0 0 3px rgba(37,99,235,.18)!important;background:#eef4ff!important}
+</style>
+<script>(function(){/* CUCI-PEN-VALID */document.addEventListener('click',function(e){var c=e.target.closest&&e.target.closest('#pen .chip, #pen button');if(!c)return;setTimeout(function(){var p=document.getElementById('pen');if(p&&p.querySelector('[aria-pressed="true"], .on'))p.classList.remove('invalid');},0);},true);})();</script>
+<style>/* CEK-DULU: peringatan periksa data sebelum laporan dibuat & dikirim otomatis ke Drive */
+#cekDuluDlg{border:0;border-radius:18px;padding:22px 22px 18px;max-width:440px;width:calc(100% - 32px);background:#fff;color:#1f1b2e;box-shadow:0 20px 50px rgba(30,20,70,.3);font-family:inherit}
+#cekDuluDlg::backdrop{background:rgba(20,16,40,.5)}
+#cekDuluDlg .cd-ic{font-size:34px;line-height:1;text-align:center}
+#cekDuluDlg b.cd-j{display:block;text-align:center;font-size:18px;margin:8px 0 10px;color:#4b3b9a}
+#cekDuluDlg ul{margin:0 0 14px;padding-left:20px;font-size:14px;line-height:1.5;color:#3d3757}
+#cekDuluDlg li{margin:4px 0}
+#cekDuluDlg .cd-bt{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#cekDuluDlg button{min-height:46px;border-radius:12px;font:inherit;font-weight:800;font-size:15px;cursor:pointer}
+#cekDuluDlg .cd-cek{background:#fff;color:#4b3b9a;border:1.5px solid #c9bcff}
+#cekDuluDlg .cd-ya{background:#2f8f6b;color:#fff;border:1.5px solid #2f8f6b}
+html.tema-gelap #cekDuluDlg{background:#1f1f1f;color:#eee}html.tema-gelap #cekDuluDlg ul{color:#ccc}html.tema-gelap #cekDuluDlg .cd-cek{background:#252525;color:#e4dcff;border-color:#3a3a3a}
+</style>
+<script>(function(){/* CEK-DULU */
+var TOMBOL='#btnBuat,#btnKirim,#sigOk,[data-kb="drive"],#kbDriveIn,#kbDriveSide';
+var lolos=null;
+function dlg(){var d=document.getElementById('cekDuluDlg');if(d)return d;d=document.createElement('dialog');d.id='cekDuluDlg';
+ d.innerHTML='<div class="cd-ic">🔎</div><b class="cd-j">Sudah dicek lagi?</b><ul>'+
+ '<li>Begitu laporan dibuat, PDF dan datanya <b>langsung terkirim otomatis</b> ke folder Google Drive dan spreadsheet rekap.</li>'+
+ '<li>Periksa lagi angka timbangan, jumlah porsi, nama, dan tanggal.</li>'+
+ '<li>Kalau nanti ada yang salah: perbaiki isiannya, lalu <b>buat laporan lagi</b>. Rekap hanya memakai <b>laporan terakhir</b> untuk tanggal itu.</li></ul>'+
+ '<div class="cd-bt"><button type="button" class="cd-cek">Cek lagi</button><button type="button" class="cd-ya">Ya, buat laporan</button></div>';
+ document.body.appendChild(d);return d;}
+document.addEventListener('click',function(e){
+ var b=e.target.closest&&e.target.closest(TOMBOL);if(!b||b.disabled)return;
+ if(b.id==='sigOk'){var a=document.getElementById('oA');if(a&&!a.checked)return;}   /* Driver: hanya bila diarsipkan ke Drive */
+ if(lolos===b){lolos=null;return;}
+ e.preventDefault();e.stopImmediatePropagation();
+ var d=dlg();
+ d.querySelector('.cd-cek').onclick=function(){d.close();};
+ d.querySelector('.cd-ya').onclick=function(){d.close();lolos=b;b.click();};
+ if(d.showModal)d.showModal();else if(confirm('Laporan langsung terkirim ke Google Drive. Kalau ada yang salah, perbaiki lalu buat laporan lagi (rekap memakai laporan terakhir). Lanjut?')){lolos=b;b.click();}
+},true);})();</script>
 </body>
 </html>

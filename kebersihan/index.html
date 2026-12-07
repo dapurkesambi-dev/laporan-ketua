@@ -753,5 +753,80 @@ setTimeout(pasang,300);})();</script>
   setTimeout(pasang, 300);
 })();
 </script>
+<style>/* KB-SERET & BAWAH-KB: Kebersihan — pilihan kondisi jadi tombol di laptop juga, bisa diseret; tombol unduh di bawah halaman */
+html body tbody[id^="tb-"] td select[data-kb]{display:none!important}
+html body tbody[id^="tb-"] .kbtn{display:flex!important;gap:4px;flex-wrap:wrap;min-width:0}
+html body tbody[id^="tb-"] td:has(.kbtn){overflow:hidden}
+html body tbody[id^="tb-"] .kbtn button{flex:1 1 auto;min-height:32px;border-radius:8px;border:1px solid #d9d4e6;background:#fff;font:inherit;font-size:12.5px;font-weight:700;padding:0 6px;cursor:pointer;color:#2f2a44;white-space:nowrap;touch-action:none;user-select:none;-webkit-user-select:none}
+html body tbody[id^="tb-"] .kbtn button.on.g{background:#e3f7ee;border-color:#2f8f6b;color:#1d5b40}
+html body tbody[id^="tb-"] .kbtn button.on.y{background:#fff4e0;border-color:#d99a1e;color:#8a5a00}
+html body tbody[id^="tb-"] .kbtn button.on.r{background:#fde7e5;border-color:#b42318;color:#b42318}
+html body tbody[id^="tb-"] td.no input.cb{touch-action:none}
+#bawahKb{margin:18px 0 28px;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px}
+#bawahKb button{min-height:46px;border-radius:12px;border:1.5px solid #c9bcff;background:#fff;color:#4b3b9a;font:inherit;font-weight:700;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+#bawahKb button.utama{background:#2f8f6b;border-color:#2f8f6b;color:#fff}
+#bawahKb small{grid-column:1/-1;text-align:center;color:#6b6585;font-size:12.5px}
+.kb-tip{font-size:12px;color:#6b6585;margin:4px 0 8px}
+html.tema-gelap #bawahKb button:not(.utama),html.tema-gelap tbody[id^="tb-"] .kbtn button:not(.on){background:#252525;color:#e4dcff;border-color:#3a3a3a}
+</style>
+<script>(function(){
+/* seret: tekan pilihan kondisi (atau kotak centang) lalu seret ke baris lain -> ikut terisi sama */
+var mode=null,nilai=null,kol=null,awal=null,sudah=null;
+function di(x,y,sel){var el=document.elementFromPoint(x,y);return el&&el.closest?el.closest(sel):null;}
+function kolOf(b){var td=b.closest('td');return td?[].indexOf.call(td.parentNode.children,td):-1;}
+function pilih(tr){if(mode==='kb'){var td=tr.children[kol];if(!td)return;var b=[].slice.call(td.querySelectorAll('.kbtn button')).filter(function(x){return x.textContent.trim()===nilai;})[0];if(b&&!b.classList.contains('on'))b.click();}
+  else{var c=tr.querySelector('input.cb[data-sel]');if(c&&c.checked!==nilai)c.click();}}
+document.addEventListener('pointerdown',function(e){var b=e.target.closest&&e.target.closest('tbody[id^="tb-"] .kbtn button');
+  if(b){mode='kb';nilai=b.textContent.trim();kol=kolOf(b);awal=b.closest('tr');sudah=[awal];return;}
+  var c=e.target.closest&&e.target.closest('tbody[id^="tb-"] input.cb[data-sel]');
+  if(c){mode='cb';nilai=!c.checked;awal=c.closest('tr');sudah=[awal];}},true);
+document.addEventListener('pointermove',function(e){if(!mode)return;var tr=di(e.clientX,e.clientY,'tbody[id^="tb-"] tr');if(!tr||sudah.indexOf(tr)>=0)return;
+  if(sudah.length===1&&!sudah.ok){sudah.ok=1;pilih(awal);}sudah.push(tr);pilih(tr);if(e.cancelable)e.preventDefault();},{passive:false});
+function akhir(){if(mode&&sudah&&sudah.ok){var stop=function(ev){ev.stopPropagation();ev.preventDefault();document.removeEventListener('click',stop,true);};document.addEventListener('click',stop,true);setTimeout(function(){document.removeEventListener('click',stop,true);},250);setTimeout(function(){mode=null;},0);}else mode=null;}
+document.addEventListener('pointerup',akhir,true);document.addEventListener('pointercancel',function(){mode=null;},true);
+/* tombol di bawah halaman pemeriksaan */
+function pasang(){if(typeof view==='undefined'||view!=='doc'||!cur){var o=document.getElementById('bawahKb');if(o)o.remove();return;}
+  var m=document.getElementById('main');if(!m||document.getElementById('bawahKb'))return;
+  var d=document.createElement('div');d.id='bawahKb';
+  d.innerHTML='<button type="button" class="utama" data-kb="pdf">📄 Unduh PDF</button><button type="button" data-kb="drive">☁ Simpan PDF ke Drive</button><button type="button" data-kb="word">📝 Unduh Word</button><button type="button" data-kb="xls">📊 Unduh Excel</button><button type="button" data-kb="prev">👁 Pratinjau</button><button type="button" data-kb="rw">🕘 Lihat riwayat</button><small>Tips: tekan Bersih / Kurang Bersih / Kotor lalu seret ke bawah untuk mengisi banyak baris sekaligus.</small>';
+  d.addEventListener('click',function(ev){var b=ev.target.closest('[data-kb]');if(!b)return;var a=b.dataset.kb;
+    try{if(a==='pdf')dlPDF();else if(a==='drive')window.__kbDrive&&window.__kbDrive(b);else if(a==='word')dlWord();else if(a==='xls')dlExcel();else if(a==='prev')preview();
+    else if(a==='rw'){view='docs';cur=null;render();window.scrollTo(0,0);}}catch(x){alert(x.message);}});
+  m.appendChild(d);}
+var _r=render;render=function(){var x=_r.apply(this,arguments);try{pasang();}catch(e){}return x;};setTimeout(pasang,400);
+})();</script>
+<style>/* CEK-DULU: peringatan periksa data sebelum laporan dibuat & dikirim otomatis ke Drive */
+#cekDuluDlg{border:0;border-radius:18px;padding:22px 22px 18px;max-width:440px;width:calc(100% - 32px);background:#fff;color:#1f1b2e;box-shadow:0 20px 50px rgba(30,20,70,.3);font-family:inherit}
+#cekDuluDlg::backdrop{background:rgba(20,16,40,.5)}
+#cekDuluDlg .cd-ic{font-size:34px;line-height:1;text-align:center}
+#cekDuluDlg b.cd-j{display:block;text-align:center;font-size:18px;margin:8px 0 10px;color:#4b3b9a}
+#cekDuluDlg ul{margin:0 0 14px;padding-left:20px;font-size:14px;line-height:1.5;color:#3d3757}
+#cekDuluDlg li{margin:4px 0}
+#cekDuluDlg .cd-bt{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#cekDuluDlg button{min-height:46px;border-radius:12px;font:inherit;font-weight:800;font-size:15px;cursor:pointer}
+#cekDuluDlg .cd-cek{background:#fff;color:#4b3b9a;border:1.5px solid #c9bcff}
+#cekDuluDlg .cd-ya{background:#2f8f6b;color:#fff;border:1.5px solid #2f8f6b}
+html.tema-gelap #cekDuluDlg{background:#1f1f1f;color:#eee}html.tema-gelap #cekDuluDlg ul{color:#ccc}html.tema-gelap #cekDuluDlg .cd-cek{background:#252525;color:#e4dcff;border-color:#3a3a3a}
+</style>
+<script>(function(){/* CEK-DULU */
+var TOMBOL='#btnBuat,#btnKirim,#sigOk,[data-kb="drive"],#kbDriveIn,#kbDriveSide';
+var lolos=null;
+function dlg(){var d=document.getElementById('cekDuluDlg');if(d)return d;d=document.createElement('dialog');d.id='cekDuluDlg';
+ d.innerHTML='<div class="cd-ic">🔎</div><b class="cd-j">Sudah dicek lagi?</b><ul>'+
+ '<li>Begitu laporan dibuat, PDF dan datanya <b>langsung terkirim otomatis</b> ke folder Google Drive dan spreadsheet rekap.</li>'+
+ '<li>Periksa lagi angka timbangan, jumlah porsi, nama, dan tanggal.</li>'+
+ '<li>Kalau nanti ada yang salah: perbaiki isiannya, lalu <b>buat laporan lagi</b>. Rekap hanya memakai <b>laporan terakhir</b> untuk tanggal itu.</li></ul>'+
+ '<div class="cd-bt"><button type="button" class="cd-cek">Cek lagi</button><button type="button" class="cd-ya">Ya, buat laporan</button></div>';
+ document.body.appendChild(d);return d;}
+document.addEventListener('click',function(e){
+ var b=e.target.closest&&e.target.closest(TOMBOL);if(!b||b.disabled)return;
+ if(b.id==='sigOk'){var a=document.getElementById('oA');if(a&&!a.checked)return;}   /* Driver: hanya bila diarsipkan ke Drive */
+ if(lolos===b){lolos=null;return;}
+ e.preventDefault();e.stopImmediatePropagation();
+ var d=dlg();
+ d.querySelector('.cd-cek').onclick=function(){d.close();};
+ d.querySelector('.cd-ya').onclick=function(){d.close();lolos=b;b.click();};
+ if(d.showModal)d.showModal();else if(confirm('Laporan langsung terkirim ke Google Drive. Kalau ada yang salah, perbaiki lalu buat laporan lagi (rekap memakai laporan terakhir). Lanjut?')){lolos=b;b.click();}
+},true);})();</script>
 </body>
 </html>
