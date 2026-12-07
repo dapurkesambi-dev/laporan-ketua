@@ -1487,7 +1487,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
    ===================================================================== */
 /* Backup otomatis PDF ke Google Drive (proyek Apps Script "Backup PDF LKPCO").
    Kosongkan bila tidak ingin backup. */
-const BACKUP_URL = 'https://script.google.com/macros/s/AKfycbx9pgD95Rs-uiUucNdxgMoxHi6qhsxxKqDlPzyR1moV0GDkeAljKyz6uj3rq-H3pQLJPA/exec';
+const BACKUP_URL = 'https://script.google.com/macros/s/AKfycbzkl3-52VXG-SGVwdQDm2bKzjacVB-SHHuhP3zyU3NvZlCwMELssd_XxVGfGV4YFHlriA/exec';
 
 const KOP = {
   instansi : 'SATUAN PELAYANAN PEMENUHAN GIZI',
@@ -1677,6 +1677,13 @@ function yfRefUntuk(nama, cara){
   const v = yfNilai(x, cara), t = yfTol() / 100;
   return { nm:'Saran rujukan: ' + x.b + ' · ' + cara, kata:[], min:Math.round(v.yf * (1 - t) * 100) / 100, max:Math.round(v.yf * (1 + t) * 100) / 100, ref:{ bahan:x.b, cara, yf:v.yf, asli:x.yf, diubah:v.diubah, sumber:x.s, banding:x.p } };
 }
+/* RASIO-AG-LANGSUNG: angka saran rasio matang yang diketik Ahli Gizi langsung per olahan (dipakai paling dulu) */
+function rasioAgItem(r){ const v = angka(r && r.rasioAG); if (!(v > 0)) return null; const t = yfTol() / 100;
+  return { nm:'Saran Ahli Gizi', kata:[], min:Math.round(v * (1 - t) * 100) / 100, max:Math.round(v * (1 + t) * 100) / 100, agLangsung:v }; }
+document.addEventListener('change', e => { const t = e.target; if (!t || !t.dataset || t.dataset.rag == null) return;
+  const i = +t.dataset.rag, r = S.items[i]; if (!r) return; const v = t.value.trim();
+  if (v && !(angka(v) > 0)){ toast('Isi angka rasio, mis. 0,70'); return; }
+  r.rasioAG = v; simpanDraf(); try{ renderStat(i); renderRingkas(); }catch(x){} toast(v ? 'Saran rasio Ahli Gizi dipakai: ' + v + '×' : 'Kembali ke saran otomatis'); });
 function rasioUntuk(nama, cara){
   const a = acuanRasioUntuk(nama, cara); if (a) return a;
   const y = yfRefUntuk(nama, cara); if (y) return y;   /* REF-YF */
@@ -1872,7 +1879,7 @@ function hitung(tim, r, target){
     c.dimasak = ada(c.diterima) ? c.diterima - c.rm : NaN;                                   // mentah yang benar-benar masuk panci
     c.rasio = ada(tersedia) && ada(c.dimasak) && c.dimasak > 0 ? (tersedia + c.rk) / c.dimasak : NaN;   // matang ÷ mentah (rusak matang ikut dihitung)
     c.persenRusak = ada(c.diterima) && c.diterima > 0 ? (c.rm + c.rk) / c.diterima * 100 : NaN;
-    c.rentang = rasioUntuk(r.nama, caraTeks(r));
+    c.rentang = rasioAgItem(r) || rasioUntuk(r.nama, caraTeks(r));   /* RASIO-AG-LANGSUNG */
     c.rasioAneh = ada(c.rasio) && (c.rasio < c.rentang.min || c.rasio > c.rentang.max);
     c.butuhMentah = ada(c.butuh) && ada(c.rasio) && c.rasio > 0 ? c.butuh / c.rasio : NaN;   // mentah bersih yang dibutuhkan (rasio hari ini)
   }
@@ -2319,7 +2326,9 @@ function renderStat(i){
         stat('Kebutuhan', ada(c.butuh) ? f2(c.butuh)+' kg' : '–') + stTxt(c, c.butuh);
     if (TIMAKTIF==='pengolahan'){
       if (c.rm > 0) h += stat('Mentah dimasak', ada(c.dimasak) ? f2(c.dimasak)+' kg' : '–');
-      if (ada(c.rasio)) h += stat('Rasio matang' + (c.rasioAneh ? ' — TIDAK WAJAR' : ''), fx(c.rasio)+'× <small style="font-size:11px;font-weight:600">(wajar '+fx(c.rentang.min)+'–'+fx(c.rentang.max)+'×'+(c.rentang.acuan ? ' · acuan Ahli Gizi' : c.rentang.ref ? ' · saran ' + fx(c.rentang.ref.yf) + '× ' + (c.rentang.ref.diubah ? 'diubah Ahli Gizi' : 'rujukan Bognár') : '')+')</small>', c.rasioAneh ? 'kurang' : 'ok');
+      if (ada(c.rasio)) h += stat('Rasio matang' + (c.rasioAneh ? ' — TIDAK WAJAR' : ''), fx(c.rasio)+'× <small style="font-size:11px;font-weight:600">(wajar '+fx(c.rentang.min)+'–'+fx(c.rentang.max)+'×'+(c.rentang.agLangsung ? ' · saran Ahli Gizi ' + fx(c.rentang.agLangsung) + '× ±' + yfTol() + '%' : c.rentang.acuan ? ' · acuan Ahli Gizi' : c.rentang.ref ? ' · saran ' + fx(c.rentang.ref.yf) + '× ' + (c.rentang.ref.diubah ? 'diubah Ahli Gizi' : 'rujukan Bognár') : '')+')</small>', c.rasioAneh ? 'kurang' : 'ok');
+      /* RASIO-AG-LANGSUNG: kolom saran rasio dari Ahli Gizi tepat di bawah kotak rasio */
+      if (ada(c.rasio) || angka(r.rasioAG) > 0) h += `<div class="rasio-ag"><label for="rag-${i}">Saran rasio matang dari Ahli Gizi</label><input id="rag-${i}" data-rag="${i}" inputmode="decimal" placeholder="mis. 0,70 — kosongkan untuk saran otomatis" value="${esc(String(r.rasioAG||''))}"><small>× (rentang wajar = angka ini ±${yfTol()}%)</small></div>`;
       /* RUSAK-ANGKA-BESAR: angka besar = jumlah (kg), persen jadi keterangan kecil, konsisten dgn kotak status lain */
       if (c.rm > 0 || c.rk > 0) h += stat('Rusak', f2(c.rm+c.rk)+' kg <small style="font-size:11px;font-weight:600">('+f1(c.persenRusak)+'%)</small>', c.persenRusak > 5 ? 'lebih' : '');
       h += porsiAktualHtml(r, c) + saranHtml(r, c, i);
@@ -3955,8 +3964,8 @@ function renderAtur(tab){
       <div class="at-row"><label for="atTol">Toleransi saran rasio matang (±%)</label><input id="atTol" inputmode="decimal" value="${yfTol()}"></div>
       <button type="button" class="at-btn s" id="atRasio">⚖ Buka saran & rentang rasio matang (Pengolahan)</button></div>`,
     'cuci-ompreng': `<div class="at-sec">${fol('cuci-ompreng','Cuci Ompreng')}</div>`,
-    driver: `<div class="at-sec">${fol('driver','Log Driver')}<button type="button" class="at-btn" data-setapp="driver">⚙ Buka pengaturan aplikasi Driver</button><div class="at-hint">Pengaturan bawaan Driver (Apps Script, folder Drive, dll.) — tombolnya di aplikasi Driver kini hanya bisa dibuka dari sini.</div></div>`,
-    kebersihan: `<div class="at-sec"><div class="at-hint">📁 Kebersihan belum punya unggah otomatis ke Drive.</div><button type="button" class="at-btn" data-setapp="kebersihan">⚙ Buka pengaturan aplikasi Kebersihan</button></div>`,
+    driver: `<div class="at-sec">${fol('driver','Log Driver')}<div class="at-hint">Driver otomatis memakai folder ini dan Apps Script Laporan Ketua Tim (tidak perlu diatur lagi di aplikasi Driver).</div></div>`,
+    kebersihan: `<div class="at-sec">${fol('kebersihan','Kebersihan')}<button type="button" class="at-btn" data-setapp="kebersihan">⚙ Buka pengaturan aplikasi Kebersihan</button></div>`,
   };
   tab = tab || d.dataset.tab || 'umum'; d.dataset.tab = tab;
   d.innerHTML = `<div class="pd-hd"><b>Pengaturan semua aplikasi</b><button type="button" class="at-btn s" id="atTutup">Tutup</button></div>
@@ -4290,7 +4299,10 @@ function tanya(){var d=document.getElementById('sterilDlg');if(!d||!d.showModal)
   if(!d.open)d.showModal();}
 bebas();if(!sudah())setTimeout(tanya,600);})();</script>
 <style>/* ATUR-SEPERTI-KEBERSIHAN: dialog Pengaturan semua aplikasi bergaya halaman Pengaturan Kebersihan (judul bergaris kiri, kartu, label kecil di atas kotak) */
-html body .aturDlg .pd-hd{border:0!important;padding:0 0 4px!important;margin:0 0 12px!important;align-items:center}
+html body .aturDlg .pd-hd{border:0!important;padding:18px 4px 12px!important;margin:0 0 6px!important;align-items:center;gap:16px}
+html body .aturDlg #atTutup{flex:0 0 auto;min-height:40px;padding:8px 18px!important;margin:0 0 0 auto}
+html body .aturDlg{padding:0 22px 14px!important}
+html body .aturDlg .at-tab{margin:0 0 14px!important}
 html body .aturDlg .pd-hd b{border-left:4px solid #c9bcff;padding-left:14px;font-size:21px!important;font-weight:700!important;color:var(--ink,#2f2a44)!important;line-height:1.2}
 html body .aturDlg .at-sec{background:var(--card,#fff);border:1px solid #ddd6fe;border-radius:12px;padding:18px!important;gap:0!important;display:block!important}
 html body .aturDlg .at-row{display:block!important}
@@ -4523,6 +4535,87 @@ window.RW = RW;
     'html.tema-gelap #statusIsi .rw-chip,html.tema-gelap #bawahForm .rw-bawah{background:#252525!important;color:#e4dcff!important;border-color:#3a3a3a!important}';
   document.head.appendChild(css);
   setInterval(pasang, 1000); pasang();
+})();
+</script>
+<style>/* RASIO-AG-LANGSUNG */.rasio-ag{flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:8px 10px;margin-top:2px;border:1px dashed #c9bcff;border-radius:10px;background:#faf8ff}.rasio-ag label{font-size:12.5px;font-weight:700;color:#4b3b9a}html body .rasio-ag input[data-rag]:not(#z):not(#y){flex:1 1 220px!important;min-width:0!important;max-width:none!important;width:auto!important;height:36px!important;border:1.5px solid #c9bcff!important;border-radius:9px!important;padding:0 12px!important;font:inherit;font-size:15px!important;font-weight:700!important;background:#fff!important;text-align:left!important;box-shadow:none!important}html body .rasio-ag input[data-rag]:not(#z):not(#y):focus{border-color:#2563eb!important;outline:none!important}.rasio-ag small{font-size:11.5px;color:var(--muted,#6b6585)}html.tema-gelap .rasio-ag{background:#202020;border-color:#3a3a3a}html.tema-gelap .rasio-ag input{background:#191919;border-color:#3a3a3a;color:inherit}</style>
+<style>/* TOTAL-BEDA: kolom "Atau total semua" (dipakai bila isi tiap wadah benar-benar tidak diketahui) diberi warna kuning */
+html body td.f:has(input[data-k="total"]){background:#fff8e1!important;box-shadow:inset 3px 0 0 #e0a100!important}
+html body td.f:has(input[data-k="total"]) .lbl,html body td.f:has(input[data-k="total"]) label{color:#8a5a00!important}
+html body td.f:has(input[data-k="total"]) .lbl::after{content:"  ·  hanya bila isi tiap wadah tidak diketahui";font-weight:600;font-size:11.5px;color:#a16207}
+html body td.f input[data-k="total"]:not(#z){background:#fffdf5!important;border-color:#f0c75e!important}
+html body td.f input[data-k="total"]:not(#z):placeholder-shown{background:#fff4d6!important}
+html.tema-gelap body td.f:has(input[data-k="total"]){background:#2a2410!important}
+html.tema-gelap body td.f input[data-k="total"]:not(#z){background:#1f1a0b!important;border-color:#6b5512!important}
+</style>
+<script>/* PROFIL-TIM: data tetap per tim (ketua tim, jumlah kekuatan, anggota + no. HP + status) supaya tidak diisi ulang tiap hari.
+   Tersimpan di HP ini (localStorage 'kt.profil.<tim>'), otomatis dipakai saat laporan masih kosong. */
+(function(){
+  var CUCI = typeof TIMK !== 'undefined' && typeof TIMAKTIF === 'undefined';
+  function tim(){ return CUCI ? 'cuci-ompreng' : TIMAKTIF; }
+  function namaTim(){ if (CUCI) return 'Tim Cuci Ompreng'; try{ return TIM[TIMAKTIF].judul; }catch(e){ return TIMAKTIF; } }
+  function kunci(){ return 'kt.profil.' + tim(); }
+  function bacaP(){ try{ return JSON.parse(localStorage.getItem(kunci()) || 'null'); }catch(e){ return null; } }
+  function tulisP(v){ try{ if (v) localStorage.setItem(kunci(), JSON.stringify(v)); else localStorage.removeItem(kunci()); }catch(e){} }
+  function salin(o){ return JSON.parse(JSON.stringify(o)); }
+  function pet(){ var el = document.getElementById('petugas'); return CUCI ? (el ? el.value : '') : (S.petugas || ''); }
+  function setPet(v){ var el = document.getElementById('petugas'); if (CUCI){ if (el){ el.value = v; el.dispatchEvent(new Event('input', {bubbles:true})); } } else { S.petugas = v; if (el) el.value = v; } }
+  function ang(){ return CUCI ? (TIMK.anggota || []) : (S.anggota || []); }
+  function jml(){ return CUCI ? (TIMK.jml || '') : (S.timJml || ''); }
+  function simpanSkrg(){ try{ simpanDraf(); }catch(e){} }
+  function kosong(){ return !String(pet()).trim() && !ang().some(function(a){ return String(a.nama || '').trim(); }); }
+  function terapkan(P){
+    setPet(P.petugas || '');
+    if (CUCI){ TIMK = { jml:P.timJml || '', anggota:salin(P.anggota && P.anggota.length ? P.anggota : [{nama:'', hp:'', status:''}]) }; }
+    else { S.timJml = P.timJml || ''; S.anggota = salin(P.anggota && P.anggota.length ? P.anggota : [{nama:'', hp:''}]); }
+    simpanSkrg();
+    try{ renderTim(); }catch(e){}
+    try{ if (CUCI) ringkasId(); else renderSemua(); }catch(e){}
+  }
+  function bar(){
+    var el = document.getElementById('timBox'); if (!el) return;
+    var P = bacaP(), b = el.querySelector('.pf-bar'); if (b) b.remove();
+    b = document.createElement('div'); b.className = 'pf-bar';
+    var n = P ? (P.anggota || []).filter(function(a){ return String(a.nama || '').trim(); }).length : 0;
+    b.innerHTML = '<div class="pf-teks">' + (P ? '⭐ <b>Data tetap ' + namaTim() + '</b>: ' + (P.petugas ? esc(P.petugas) : 'ketua tim belum diisi') + ' · ' + (P.timJml || n) + ' orang · ' + n + ' anggota — otomatis terisi di laporan baru.'
+        : '⭐ Simpan ketua tim & anggota sebagai <b>data tetap</b> supaya tidak perlu diisi tiap hari.') + '</div>' +
+      '<div class="pf-akt"><button type="button" data-pf="simpan">' + (P ? 'Perbarui data tetap' : '⭐ Simpan sebagai data tetap') + '</button>' +
+      (P ? '<button type="button" data-pf="pakai">↺ Isi dari data tetap</button><button type="button" data-pf="hapus" class="pf-hps">Hapus data tetap</button>' : '') + '</div>';
+    el.appendChild(b);
+  }
+  document.addEventListener('click', function(ev){
+    var t = ev.target.closest && ev.target.closest('[data-pf]'); if (!t) return;
+    var a = t.dataset.pf, P = bacaP();
+    if (a === 'simpan'){
+      var data = { petugas:String(pet()).trim(), timJml:String(jml()).trim(), anggota:salin(ang().filter(function(x){ return String(x.nama || '').trim() || String(x.hp || '').trim(); })), waktu:Date.now() };
+      if (!data.petugas && !data.anggota.length){ alert('Isi dulu nama ketua tim atau anggota, lalu simpan sebagai data tetap.'); return; }
+      tulisP(data); bar(); try{ toast('Data tetap ' + namaTim() + ' disimpan'); }catch(e){}
+    } else if (a === 'pakai' && P){
+      if (!kosong() && !confirm('Ganti ketua tim & daftar anggota yang sekarang dengan data tetap?')) return;
+      terapkan(P); try{ toast('Diisi dari data tetap'); }catch(e){}
+    } else if (a === 'hapus'){
+      if (!confirm('Hapus data tetap ' + namaTim() + ' dari HP ini?\nIsian laporan yang sekarang tidak berubah.')) return;
+      tulisP(null); bar();
+    }
+  });
+  var _rt = renderTim;
+  renderTim = function(){
+    var P = bacaP();
+    var tanpaPet = P && !String(pet()).trim() && P.petugas, tanpaAng = P && !ang().some(function(a){ return String(a.nama || '').trim(); }) && (P.anggota || []).length;
+    if ((tanpaPet || tanpaAng) && !renderTim.__isi){ renderTim.__isi = true;
+      if (tanpaPet) setPet(P.petugas);
+      if (tanpaAng){ if (CUCI) TIMK = { jml:P.timJml || '', anggota:salin(P.anggota) }; else { S.timJml = P.timJml || ''; S.anggota = salin(P.anggota); } }
+      simpanSkrg(); setTimeout(function(){ renderTim.__isi = false; try{ if (CUCI){ renderTim(); ringkasId(); } else renderSemua(); }catch(e){} }, 0); }
+    var x = _rt.apply(this, arguments); try{ bar(); }catch(e){} return x;
+  };
+  var css = document.createElement('style');
+  css.textContent = '#timBox .pf-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:10px;padding:10px 12px;border:1px dashed #c9bcff;border-radius:12px;background:#faf8ff}' +
+    '#timBox .pf-teks{flex:1 1 260px;font-size:12.5px;color:var(--muted,#6b6585);line-height:1.4}#timBox .pf-teks b{color:#4b3b9a}' +
+    '#timBox .pf-akt{display:flex;flex-wrap:wrap;gap:6px}#timBox .pf-akt button{border:1px solid #c9bcff;background:#fff;color:#4b3b9a;border-radius:9px;padding:6px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}' +
+    '#timBox .pf-akt button[data-pf="simpan"]{background:#4b3b9a;border-color:#4b3b9a;color:#fff}#timBox .pf-akt .pf-hps{border-color:#f3d0cc;color:#b42318}' +
+    'html.tema-gelap #timBox .pf-bar{background:#202020;border-color:#3a3a3a}html.tema-gelap #timBox .pf-akt button:not([data-pf="simpan"]){background:#252525;color:#e4dcff;border-color:#3a3a3a}' +
+    '@media (max-width:899px){#timBox .pf-akt{width:100%}#timBox .pf-akt button{flex:1 1 auto;min-height:40px}}';
+  document.head.appendChild(css);
+  try{ renderTim(); }catch(e){}
 })();
 </script>
 </body>
