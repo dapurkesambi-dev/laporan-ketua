@@ -2594,8 +2594,8 @@ function keBase64(blob){
 }
 async function unggah(item){
   /* FOLDER-PDF: folder Google Drive tujuan arsip PDF (diisi di Pengaturan > Umum, berlaku untuk semua tim di HP ini) */
-function folderPdfLink(){ try{ return JSON.parse(localStorage.getItem('prod.folderPdf') || '""') || ''; }catch(e){ return ''; } }
-function folderPdfId(){ const u = folderPdfLink(); const m = String(u).match(/folders\/([A-Za-z0-9_-]{10,})/) || String(u).match(/[?&]id=([A-Za-z0-9_-]{10,})/) || String(u).match(/^([A-Za-z0-9_-]{20,})$/); return m ? m[1] : ''; }
+function folderPdfLink(app){ app = app || 'cuci-ompreng'; try{ const M = JSON.parse(localStorage.getItem('prod.folderPdfApp') || '{}') || {}; if (M[app] != null) return M[app] || ''; if (app === 'produksi') return JSON.parse(localStorage.getItem('prod.folderPdf') || '""') || ''; }catch(e){} return ''; }
+function folderPdfId(app){ const u = folderPdfLink(app); const m = String(u).match(/folders\/([A-Za-z0-9_-]{10,})/) || String(u).match(/[?&]id=([A-Za-z0-9_-]{10,})/) || String(u).match(/^([A-Za-z0-9_-]{20,})$/); return m ? m[1] : ''; }
   const body = JSON.stringify({ tanggal:item.tanggal, petugas:item.petugas, totalKg:item.totalKg, ringkas:item.ringkas||null, folderId: folderPdfId(), data: await keBase64(item.blob) });
   const res = await fetch(BACKUP_URL, {method:'POST', body});
   const j = await res.json();

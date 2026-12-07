@@ -3926,13 +3926,14 @@ function kunciSetelanFrame(f){ try{ const d = f.contentDocument, st = d.createEl
   [...d.querySelectorAll('button')].filter(x => /^\s*Pengaturan\s*$/.test(x.textContent) && !x.closest('#ktTab')).forEach(x => x.classList.add('kt-setelan-sembunyi')); }catch(e){} }
 { const _sa = siapApp; siapApp = function(k){ const baru = !appFrame[k], f = _sa(k); if (baru && k !== 'cuci-ompreng') f.addEventListener('load', () => kunciSetelanFrame(f)); return f; }; }
 /* FOLDER-PDF: folder Google Drive tujuan arsip PDF (diisi di Pengaturan > Umum, berlaku untuk semua tim di HP ini) */
-function folderPdfLink(){ try{ return JSON.parse(localStorage.getItem('prod.folderPdf') || '""') || ''; }catch(e){ return ''; } }
-function folderPdfId(){ const u = folderPdfLink(); const m = String(u).match(/folders\/([A-Za-z0-9_-]{10,})/) || String(u).match(/[?&]id=([A-Za-z0-9_-]{10,})/) || String(u).match(/^([A-Za-z0-9_-]{20,})$/); return m ? m[1] : ''; }
+/* FOLDER-PER-APP: satu aplikasi satu folder Drive (Produksi, Cuci Ompreng, Driver) — prod.folderPdfApp */
+function folderPdfLink(app){ app = app || 'produksi'; try{ const M = JSON.parse(localStorage.getItem('prod.folderPdfApp') || '{}') || {}; if (M[app] != null) return M[app] || ''; if (app === 'produksi') return JSON.parse(localStorage.getItem('prod.folderPdf') || '""') || ''; }catch(e){} return ''; }
+function folderPdfId(app){ const u = folderPdfLink(app); const m = String(u).match(/folders\/([A-Za-z0-9_-]{10,})/) || String(u).match(/[?&]id=([A-Za-z0-9_-]{10,})/) || String(u).match(/^([A-Za-z0-9_-]{20,})$/); return m ? m[1] : ''; }
 
 /* FOLDER-PDF: simpan link folder dari Pengaturan */
-document.addEventListener('change', e => { const t = e.target; if (!t || t.id !== 'atFolder') return;
-  const v = t.value.trim(); simpan('folderPdf', v);
-  const i = document.getElementById('atFolderInfo'); if (i) i.textContent = folderPdfId() ? '✅ Tersimpan. PDF berikutnya disimpan ke folder ini (per tim & per bulan).' : v ? '⚠️ Link tidak dikenali — salin link folder dari Google Drive (…/drive/folders/…).' : 'Dikosongkan — memakai folder arsip bawaan.';
+document.addEventListener('change', e => { const t = e.target; if (!t || !t.dataset || !t.dataset.fapp) return;
+  const app = t.dataset.fapp, v = t.value.trim(), M = baca('folderPdfApp', {}) || {}; M[app] = v; simpan('folderPdfApp', M);
+  const i = document.getElementById('atFolderInfo-' + app); if (i) i.textContent = folderPdfId(app) ? '✅ Tersimpan. PDF aplikasi ini berikutnya masuk ke folder ini.' : v ? '⚠️ Link tidak dikenali — salin link folder dari Google Drive (…/drive/folders/…).' : 'Dikosongkan — memakai folder arsip bawaan.';
   toast(v ? 'Folder arsip PDF disimpan' : 'Folder arsip PDF dikosongkan'); });
 
 /* TAMPILAN-LAPTOP: ganti tampilan di HP dari Pengaturan */
@@ -3942,19 +3943,20 @@ function renderAtur(tab){
   if (!d){ d = document.createElement('dialog'); d.id = 'aturDlg'; d.className = 'peta petaDlg aturDlg'; document.body.appendChild(d); }
   const D = baca('datasheet', {}) || {}, A = baca('acuanRasio', null);
   const kol = k => `<div class="at-row"><label for="ds-${k}">Link Datasheet (spreadsheet)</label><input id="ds-${k}" data-ds="${k}" type="url" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://docs.google.com/spreadsheets/d/…" value="${esc(D[k] || '')}"></div>`;
+  const fol = (k, isi) => `<div class="at-row"><label for="atFolder-${k}">📁 Link folder Google Drive untuk PDF</label><input id="atFolder-${k}" data-fapp="${k}" type="url" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://drive.google.com/drive/folders/…" value="${esc(folderPdfLink(k))}"></div>
+      <div class="at-hint" id="atFolderInfo-${k}">${folderPdfId(k) ? '✅ PDF ' + isi + ' disimpan otomatis ke folder ini (subfolder per tim & per bulan).' : folderPdfLink(k) ? '⚠️ Link tidak dikenali — salin link folder dari Google Drive (…/drive/folders/…).' : 'Kosongkan untuk memakai folder arsip bawaan.'} Folder harus milik / dibagikan (Editor) ke akun pemilik Apps Script.</div>`;
   const isi = {
     umum: `<div class="at-sec"><div class="at-hint">Pengaturan ini berlaku di HP ini. Sandi melindungi Pengaturan & Datasheet semua aplikasi (terbuka 10 menit setelah sandi benar).</div>
       <button type="button" class="at-btn s" id="atGantiSandi">🔑 Ganti sandi Pengaturan</button>
       <div class="at-hint">Penyimpanan data & PDF (Apps Script): ${BACKUP_URL ? 'tersambung' : 'belum disetel'}.</div>
       <div class="at-row"><label for="atTampil">📱 Tampilan di HP</label><select id="atTampil"><option value="laptop"${baca('tampilanHP','hp') === 'laptop' ? ' selected' : ''}>Sama seperti laptop (zoom manual dua jari)</option><option value="hp"${(baca('tampilanHP','hp')||'hp') === 'hp' ? ' selected' : ''}>Versi HP — disarankan (huruf besar, menu di bawah)</option></select></div>
-      <div class="at-row"><label for="atFolder">📁 Link folder Google Drive untuk arsip PDF</label><input id="atFolder" type="url" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://drive.google.com/drive/folders/…" value="${esc(folderPdfLink())}"></div>
-      <div class="at-hint" id="atFolderInfo">${folderPdfId() ? '✅ Semua PDF (Persiapan, Pengolahan, Pemorsian, Cuci Ompreng) disimpan otomatis ke folder ini, dipisah per tim & per bulan.' : folderPdfLink() ? '⚠️ Link tidak dikenali — salin link folder dari Google Drive (…/drive/folders/…).' : 'Kosongkan untuk memakai folder arsip bawaan (ARSIP PDF PRODUKSI / LKPCO).'} PDF ikut tersimpan setiap kali laporan dibuat dan saat dibagikan ke WhatsApp.</div></div>`,
-    produksi: `<div class="at-sec">${kol('produksi')}<div class="at-hint">Kosongkan untuk memakai spreadsheet DATA PENELITIAN GIZI otomatis${A && A.url ? ' (sudah terdeteksi)' : ' (muncul setelah Apps Script terbaru dipasang)'}.</div>
+      <div class="at-hint">📁 Link folder Google Drive untuk arsip PDF diisi di tab masing-masing aplikasi (satu aplikasi satu folder).</div></div>`,
+    produksi: `<div class="at-sec">${fol('produksi','Persiapan, Pengolahan & Pemorsian')}${kol('produksi')}<div class="at-hint">Kosongkan untuk memakai spreadsheet DATA PENELITIAN GIZI otomatis${A && A.url ? ' (sudah terdeteksi)' : ' (muncul setelah Apps Script terbaru dipasang)'}.</div>
       <div class="at-row"><label for="atTol">Toleransi saran rasio matang (±%)</label><input id="atTol" inputmode="decimal" value="${yfTol()}"></div>
       <button type="button" class="at-btn s" id="atRasio">⚖ Buka saran & rentang rasio matang (Pengolahan)</button></div>`,
-    'cuci-ompreng': `<div class="at-sec">${kol('cuci-ompreng')}</div>`,
-    driver: `<div class="at-sec">${kol('driver')}<button type="button" class="at-btn" data-setapp="driver">⚙ Buka pengaturan aplikasi Driver</button><div class="at-hint">Pengaturan bawaan Driver (Apps Script, folder Drive, dll.) — tombolnya di aplikasi Driver kini hanya bisa dibuka dari sini.</div></div>`,
-    kebersihan: `<div class="at-sec">${kol('kebersihan')}<button type="button" class="at-btn" data-setapp="kebersihan">⚙ Buka pengaturan aplikasi Kebersihan</button></div>`,
+    'cuci-ompreng': `<div class="at-sec">${fol('cuci-ompreng','Cuci Ompreng')}${kol('cuci-ompreng')}</div>`,
+    driver: `<div class="at-sec">${fol('driver','Log Driver')}${kol('driver')}<button type="button" class="at-btn" data-setapp="driver">⚙ Buka pengaturan aplikasi Driver</button><div class="at-hint">Pengaturan bawaan Driver (Apps Script, folder Drive, dll.) — tombolnya di aplikasi Driver kini hanya bisa dibuka dari sini.</div></div>`,
+    kebersihan: `<div class="at-sec"><div class="at-hint">📁 Kebersihan belum punya unggah otomatis ke Drive.</div>${kol('kebersihan')}<button type="button" class="at-btn" data-setapp="kebersihan">⚙ Buka pengaturan aplikasi Kebersihan</button></div>`,
   };
   tab = tab || d.dataset.tab || 'umum'; d.dataset.tab = tab;
   d.innerHTML = `<div class="pd-hd"><b>Pengaturan semua aplikasi</b><button type="button" class="at-btn s" id="atTutup">Tutup</button></div>
