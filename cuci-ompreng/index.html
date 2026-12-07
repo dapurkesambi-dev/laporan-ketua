@@ -2511,7 +2511,7 @@ function tampilPdf(d, fotos){
         const st = document.createElement('div'); wadah.prepend(st);
         backupPdf({ id: Date.now() + '-' + Math.random().toString(36).slice(2,7), tanggal:d.tanggal, petugas:d.petugas,
           totalKg: Math.round(Object.values(d.sisa).reduce((a,b)=>a+b,0)*100)/100,
-          ringkas: { sisa:d.sisa, sajian:d.sajian, penanganan:d.penanganan }, blob }, st);
+          ringkas: { sisa:d.sisa, sajian:d.sajian, penanganan:d.penanganan, ompreng:d.ompreng || null }, blob }, st);   /* REKAP-CUCI */
       }
     }catch(e){
       wadah.innerHTML = '<div class="note e">PDF gagal dibuat: ' + esc(e.message) + '</div>';
@@ -2896,6 +2896,109 @@ try{ const K = JSON.parse(localStorage.getItem('prod.loginKonfig') || 'null'), S
   if (K && K.clientId && !(S0 && S0.exp > Date.now() && Array.isArray(S0.tim) && S0.tim.includes('Cuci Ompreng'))) (window.top || window).location.replace(new URL('../', location.href).href);
 }catch(e){}
 mulai();
+</script>
+<script>/* RIWAYAT-CORE: penyimpanan riwayat laporan di HP (IndexedDB 'riwayat-kt', dipakai bersama semua aplikasi Laporan Ketua Tim) */
+var RW = window.RW || (function(){
+  var dbP = null;
+  function db(){ if (dbP) return dbP; dbP = new Promise(function(ok, no){ var r = indexedDB.open('riwayat-kt', 1);
+    r.onupgradeneeded = function(){ r.result.createObjectStore('lap', {keyPath:'id'}); };
+    r.onsuccess = function(){ ok(r.result); }; r.onerror = function(){ dbP = null; no(r.error); }; }); return dbP; }
+  function op(mode, fn){ return db().then(function(d){ return new Promise(function(ok, no){
+    var t = d.transaction('lap', mode), s = t.objectStore('lap'), hasil, r = fn(s);
+    if (r) r.onsuccess = function(){ hasil = r.result; };
+    t.oncomplete = function(){ ok(hasil); }; t.onerror = function(){ no(t.error); }; }); }); }
+  /* foto dibuang dari salinan riwayat setelah terkirim (fotonya sudah ada di PDF di Drive) */
+  function tanpaFoto(o, kunci){
+    if (Array.isArray(o)) return o.filter(function(x){ return !(x && typeof x === 'object' && (x.dataUrl || (x.data && x.mime))); }).map(function(x){ return tanpaFoto(x); });
+    if (o && typeof o === 'object'){ var h = {}; Object.keys(o).forEach(function(k){ var v = o[k];
+      if (typeof v === 'string' && /^data:image\//.test(v) && v.length > 30000 && !/ttd/i.test(k)) h[k] = '';
+      else h[k] = tanpaFoto(v, k); }); return h; }
+    return o;
+  }
+  try{ if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
+  return {
+    put: function(r){ return op('readwrite', function(s){ return s.put(r); }); },
+    del: function(id){ return op('readwrite', function(s){ return s.delete(id); }); },
+    get: function(id){ return op('readonly', function(s){ return s.get(id); }); },
+    all: function(){ return op('readonly', function(s){ return s.getAll(); }).then(function(a){ return a || []; }).catch(function(){ return []; }); },
+    tanpaFoto: tanpaFoto,
+    salin: function(o){ return JSON.parse(JSON.stringify(o)); },
+    /* bersihkan: riwayat > 30 hari yang sudah terkirim / draf */
+    rapikan: function(){ var batas = Date.now() - 30*864e5; return RW.all().then(function(a){ return Promise.all(a.filter(function(r){ return (r.waktu||0) < batas && r.status !== 'gagal' && r.status !== 'menunggu'; }).map(function(r){ return RW.del(r.id); })); }).catch(function(){}); }
+  };
+})();
+window.RW = RW;
+
+/* RIWAYAT-CUCI: catat laporan Cuci Ompreng ke riwayat HP + buka kembali dari aplikasi utama */
+(function(){
+  function adaIsi(d){ if (!d) return false; return !!(String(d.petugas||'').trim() || Object.values(d.sisa||{}).some(function(v){ return String(v).trim() !== ''; }) || (d.omp && String(d.omp.cuci||'').trim())); }
+  function rekam(status, extra){
+    try{ simpanDraf(); }catch(e){}
+    var d = baca('draf', null) || {};
+    var r = Object.assign({ id:'cuci-ompreng|' + Date.now(), app:'cuci-ompreng', tim:'cuci-ompreng', timNama:'Tim Cuci Ompreng',
+      tanggal: d.tanggal || $('#tanggal').value, petugas: String(d.petugas||'').trim(), menu: (SJ && SJ.menu) || '',
+      porsi: (SJ && +SJ.porsi) || 0, status: status, waktu: Date.now(), draf: RW.salin(d) }, extra || {});
+    return RW.all().then(function(a){ return Promise.all(a.filter(function(x){ return x.app === 'cuci-ompreng' && x.tanggal === r.tanggal && (status !== 'draf' || x.status === 'draf'); }).map(function(x){ return RW.del(x.id); })); })
+      .then(function(){ return RW.put(r); }).then(function(){ return r; }).catch(function(){ return r; });
+  }
+  if (typeof backupPdf === 'function'){
+    var _bp = backupPdf;
+    backupPdf = async function(item, st){
+      try{ await rekam('menunggu', { idAntrian: item.id, sisaKg: item.totalKg,
+        terserap: item.ringkas && item.ringkas.sajian ? item.ringkas.sajian.terserap : null }); }catch(e){}
+      return _bp.apply(this, arguments);
+    };
+  }
+  if (typeof unggah === 'function'){
+    var _u = unggah;
+    unggah = async function(item){
+      try{ var h = await _u.apply(this, arguments);
+        RW.all().then(function(a){ var r = a.filter(function(x){ return x.idAntrian === item.id; })[0];
+          if (r){ r.status = 'terkirim'; r.pdfUrl = h && h.url || ''; r.draf = RW.tanpaFoto(r.draf); RW.put(r); } });
+        return h;
+      }catch(e){
+        RW.all().then(function(a){ var r = a.filter(function(x){ return x.idAntrian === item.id; })[0]; if (r && r.status !== 'terkirim'){ r.status = 'gagal'; RW.put(r); } });
+        throw e;
+      }
+    };
+  }
+  var bb = document.getElementById('btnBaru');
+  if (bb && bb.onclick){ var _b = bb.onclick; bb.onclick = function(){ var t = this, a = arguments, d = null;
+    try{ simpanDraf(); d = baca('draf', null); }catch(e){}
+    var lanjut = function(){ return _b.apply(t, a); };
+    if (!adaIsi(d)) return lanjut();
+    RW.all().then(function(x){ var sudah = x.some(function(r){ return r.app === 'cuci-ompreng' && r.tanggal === d.tanggal && r.status !== 'draf'; });
+      return sudah ? null : rekam('draf'); }).then(lanjut, lanjut); }; }
+  /* dipanggil dari aplikasi utama */
+  window.__rwBuka = function(r, salin){
+    var d = RW.salin(r.draf || {});
+    if (salin){ d.tanggal = hariIni(); d.sisa = {}; d.omp = { cuci:'', rusak:'', ket:'' }; d.ket = ''; }
+    simpan('draf', d);
+    try{ FOTO = []; tampilFoto(); FOTOK = {}; renderFtk(); }catch(e){}
+    pulihkanDraf();
+    try{ isiSajianForm(); }catch(e){} try{ if (salin) muatSajian(); }catch(e){} try{ renderTim(); }catch(e){} try{ renderOmp(); }catch(e){} try{ hitungTotal(); }catch(e){} try{ cekDobel(); }catch(e){}
+    $('#doneBox').classList.add('hide'); $('#frm').classList.remove('hide'); var dk = $('#dock'); if (dk) dk.classList.remove('hide');
+    window.scrollTo(0, 0);
+  };
+})();
+</script>
+<script>/* RIWAYAT-TOMBOL: tombol Riwayat yang selalu terlihat di halaman pengisian (deretan status atas & bawah halaman) */
+(function(){
+  function buka(){ try{ var d = window.parent && window.parent !== window ? window.parent.document : document; var b = d.getElementById('sideRiwayat'); if (b) b.click(); }catch(e){} }
+  function pasang(){
+    var st = document.getElementById('statusIsi');
+    if (st && !st.querySelector('.rw-chip')){ var c = document.createElement('button'); c.type = 'button'; c.className = 'rw-chip'; c.title = 'Lihat riwayat laporan'; c.innerHTML = '🕘 Riwayat'; c.onclick = function(ev){ ev.stopPropagation(); buka(); };
+      var tgt = st.querySelector('.si-list') || st; tgt.appendChild(c); }
+    var bf = document.getElementById('bawahForm');
+    if (bf && !bf.querySelector('.rw-bawah')){ var b = document.createElement('button'); b.type = 'button'; b.className = 'rw-bawah'; b.innerHTML = '🕘 Lihat riwayat laporan'; b.onclick = buka; bf.appendChild(b); }
+  }
+  var css = document.createElement('style');
+  css.textContent = '#statusIsi .rw-chip{border:1.5px solid #c9bcff;background:#f3eeff;color:#4b3b9a;border-radius:999px;padding:6px 14px;font:inherit;font-weight:800;font-size:13.5px;cursor:pointer;white-space:nowrap;flex:0 0 auto}' +
+    '#bawahForm .rw-bawah{background:#fff!important;color:#4b3b9a!important;border:1.5px solid #c9bcff!important;min-height:44px!important;margin-top:4px}' +
+    'html.tema-gelap #statusIsi .rw-chip,html.tema-gelap #bawahForm .rw-bawah{background:#252525!important;color:#e4dcff!important;border-color:#3a3a3a!important}';
+  document.head.appendChild(css);
+  setInterval(pasang, 1000); pasang();
+})();
 </script>
 </body>
 </html>

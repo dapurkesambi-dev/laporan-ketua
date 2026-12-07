@@ -847,8 +847,12 @@ function openSet(){let m=$('setM');if(!m){m=document.createElement('div');m.id='
   m.classList.remove('hide');$('sX').onclick=()=>m.classList.add('hide');
   $('sOk').onclick=()=>{const f=$('sF').value.trim(),u=$('sU').value.trim();if(f&&!folderId(f))return toast('Link folder tidak dikenali');if(u&&!/^https:\/\/script\.google\.com\/.+\/exec/.test(u))return toast('URL Apps Script harus berakhiran /exec');
     SET.folder=f;SET.url=u;try{localStorage.setItem(SKEY,JSON.stringify(SET))}catch(e){}m.classList.add('hide');toast('Pengaturan disimpan')}}
+/* REKAP-DRIVER: ringkasan harian ikut dikirim ke Apps Script -> spreadsheet LOG DRIVER (BBM, jam tiba per sekolah, ompreng kembali) */
+function ringkasDrv(d){try{const t=sent(d),o=ompTot(d),m=mob(),B=d.bbm||[],liter=B.reduce((a,x)=>a+(parseFloat(String(x.l||'').replace(',','.'))||0),0),pertama={},det=[];
+ d.batches.forEach((b,i)=>Object.entries(b.items).forEach(([id,q])=>{const x=d.omp[id]||{},satu=!pertama[id];pertama[id]=1;det.push({batch:i+1,berangkat:b.b||'',kembaliBatch:b.k||'',sekolah:byId(+id)?.nama||String(id),porsi:int(q),jamTiba:(b.jam||{})[id]||'',ompDikirim:satu?(t[id]||0):'',ompKembali:satu?Math.max(0,(t[id]||0)-int(x.h)):'',ompHilang:satu?int(x.h):'',ompRusak:satu?int(x.r):'',jamAmbilOmp:satu?(x.j||''):''})}));
+ return JSON.stringify({tanggal:d.tgl,mobil:(m&&m.nama)||d.mobil||'',driver:d.drv||'',odoA:d.odoA||'',odoB:d.odoB||'',km:kmOf(d),bbmLiter:Math.round(liter*100)/100,bbmRp:bbmRp(d),bbmKali:B.length,batch:d.batches.length,porsi:sum(t),ompKembali:Math.max(0,sum(t)-o.h),ompHilang:o.h,ompRusak:o.r,catatan:d.cat||'',detail:det})}catch(e){return ''}}
 function sendDrive(r){const b64=r.pdf.output('datauristring').split(',')[1];const f=document.createElement('form');f.method='POST';f.action=SET.url;f.target='drvUp';f.style.display='none';
-  [['folder',folderId(fldDef()||SET.folder)],['name',r.nm],['data',b64]].forEach(([k,v])=>{const i=document.createElement('textarea');i.name=k;i.value=v;f.appendChild(i)});
+  [['folder',folderId(fldDef()||SET.folder)],['name',r.nm],['data',b64],['ringkas',ringkasDrv(doc)]].forEach(([k,v])=>{const i=document.createElement('textarea');i.name=k;i.value=v;f.appendChild(i)});
   document.body.appendChild(f);f.submit();f.remove();toast('Mengarsip ke Drive… lihat tab yang terbuka')}
 
 }
