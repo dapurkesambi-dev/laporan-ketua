@@ -418,7 +418,7 @@ function preview(){if(!cur)return;$('#prevBody').innerHTML=`<div id="rep">${repo
 function dlPDF(){if(!cur)return;const s=stats(cur);if(s.blank&&!confirm(`Masih ada ${s.blank} item belum diisi. Tetap unduh?`))return;
  $('#printArea').innerHTML=`<div id="rep">${reportHTML(cur)}</div>`;document.title=`BA Kebersihan Dapur ${dmy(cur.tgl)}`;setTimeout(()=>{window.print();document.title='Ceklis Kebersihan Dapur & Peralatan – SPPG'},300)}
 let DLNS=null;(async()=>{try{DLNS=await window.claude?.use?.('downloads')}catch(e){}})();
-async function dl(name,blob){if(DLNS){try{const buf=new Uint8Array(await blob.arrayBuffer());await DLNS.save({filename:name,data:buf});return}catch(e){if(e&&/declin|cancel|abort/i.test(String(e.code||e.message)))return}}
+async function dl(name,blob){if(/\.pdf$/i.test(name)&&window.ktUnduh)return window.ktUnduh(blob,name);if(DLNS){try{const buf=new Uint8Array(await blob.arrayBuffer());await DLNS.save({filename:name,data:buf});return}catch(e){if(e&&/declin|cancel|abort/i.test(String(e.code||e.message)))return}}
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 function dlWord(){if(!cur)return;
  let body=reportHTML(cur).replace(/<div class="pg">([\s\S]*?)<\/div>(?=<div class="ttd">)/,(m,g)=>{const figs=[...g.matchAll(/<figure>([\s\S]*?)<\/figure>/g)].map(x=>x[1].replace('<img ','<img width="200" height="150" ').replace(/<figcaption>/,'<br><span style="font-size:9pt">').replace('</figcaption>','</span>'));let t='<table style="border:0">';for(let i=0;i<figs.length;i+=3)t+='<tr>'+figs.slice(i,i+3).map(f=>`<td style="border:0;text-align:center;width:33%">${f}</td>`).join('')+'</tr>';return t+'</table>'})
@@ -719,6 +719,7 @@ setTimeout(pasang,300);})();</script>
   }
   function b64(blob){ return new Promise(function(ok, no){ var f = new FileReader(); f.onload = function(){ ok(String(f.result).split(',')[1]); }; f.onerror = no; f.readAsDataURL(blob); }); }
   var jalan = false;
+  window.__kbBuatPdf = buatPdf; window.__kbB64 = b64; window.__kbFld = fld;
   window.__kbDrive = async function(btn){
     if (!cur || jalan) return; if (!URL_GS){ alert('Apps Script belum disetel.'); return; }
     var s = stats(cur); if (s.blank && !confirm('Masih ada ' + s.blank + ' item belum diisi. Tetap simpan PDF ke Drive?')) return;
@@ -841,6 +842,29 @@ document.addEventListener('click',function(e){
 @keyframes ucGeser{from{background-position:200% 0}to{background-position:0 0}}
 </style>
 <script>(function(){/* UNGGAH-CEPAT */
+/* NAMA-FILE (8 Des): nama PDF jelas — "Laporan Tim Persiapan - Selasa, 8 Desember 2026 - Pukul 17.35 WIB - NAMA.pdf" */
+window.ktNamaFile = function(judul, tanggal, petugas){
+  var H = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'], B = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+  var m = String(tanggal || '').match(/^(\d{4})-(\d{2})-(\d{2})/), d = m ? new Date(+m[1], +m[2] - 1, +m[3]) : new Date(), n = new Date(), z = function(x){ return String(x).padStart(2, '0'); };
+  var s = [judul, H[d.getDay()] + ', ' + d.getDate() + ' ' + B[d.getMonth()] + ' ' + d.getFullYear(), 'Pukul ' + z(n.getHours()) + '.' + z(n.getMinutes()) + ' WIB', String(petugas || '').trim()].filter(Boolean).join(' - ');
+  return s.replace(/[\\/:*?"<>|]/g, '').replace(/\s+/g, ' ').trim() + '.pdf';
+};
+/* KT-UNDUH (8 Des): unduh PDF yang andal di HP (iPhone/Android, juga aplikasi terpasang) dan laptop */
+window.ktUnduh = async function(blob, nama){
+  try{
+    nama = nama || 'laporan.pdf'; if (!(blob instanceof Blob)) throw new Error('PDF belum ada');
+    var file = null; try{ file = new File([blob], nama, { type: blob.type || 'application/pdf' }); }catch(e){}
+    var hp = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform));
+    if (hp && file && navigator.canShare && navigator.canShare({ files:[file] })){
+      try{ await navigator.share({ files:[file], title:nama }); return 'share'; }catch(e){ if (e && e.name === 'AbortError') return 'batal'; }
+    }
+    var url = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = url; a.download = nama; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove();
+    if (hp) setTimeout(function(){ try{ window.open(url, '_blank'); }catch(e){} }, 700);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 60000);
+    return 'unduh';
+  }catch(e){ alert('PDF gagal diunduh: ' + (e.message || e)); return 'gagal'; }
+};
 if (window.__unggahCepat) return; window.__unggahCepat = 1;
 var GS = /^https:\/\/script\.google\.com\/macros\/s\/[^\/]+\/exec/;
 var URL_BAWAAN = 'https://script.google.com/macros/s/AKfycbzkl3-52VXG-SGVwdQDm2bKzjacVB-SHHuhP3zyU3NvZlCwMELssd_XxVGfGV4YFHlriA/exec';
@@ -890,24 +914,94 @@ if (asli) window.fetch = function(input, init){
     jalan++;
     tampil('☁ Mengunggah PDF ke Drive…', 0, 'Ukuran ± ' + mb(total) + ' — boleh lanjut mengisi, jangan tutup aplikasi');
     x.open('POST', u, true);
-    x.upload.onprogress = function(e){
-      var n = e.lengthComputable ? e.total : total, pr = Math.min(99, Math.round(e.loaded / n * 100));
-      if (pr < 99) tampil('☁ Mengunggah PDF ke Drive…', pr, mb(e.loaded) + ' dari ' + mb(n) + ' — boleh lanjut mengisi, jangan tutup aplikasi');
-      else tampil('⏳ Disimpan Google Drive…', null, 'Terkirim. Google sedang menyimpan file & mencatat ke spreadsheet', 'proses');
-    };
-    x.upload.onload = function(){ tampil('⏳ Disimpan Google Drive…', null, 'Terkirim. Google sedang menyimpan file & mencatat ke spreadsheet', 'proses'); };
+    /* PERBAIKAN 8 Des: JANGAN pasang listener progres unggah (upload.onprogress) — listener upload membuat browser mengirim
+       preflight CORS (OPTIONS) yang tidak dilayani Apps Script, sehingga unggah PDF selalu gagal.
+       Persen di bawah ini perkiraan dari waktu (±250 KB/detik). */
+    var t0 = Date.now(), est = Math.max(2000, total / 250), tk = setInterval(function(){
+      var pr = Math.min(95, Math.round((Date.now() - t0) / est * 100));
+      if (pr < 95) tampil('☁ Mengunggah PDF ke Drive…', pr, 'Ukuran ± ' + mb(total) + ' — boleh lanjut mengisi, jangan tutup aplikasi');
+      else tampil('⏳ Disimpan Google Drive…', null, 'Google sedang menyimpan file & mencatat ke spreadsheet', 'proses');
+    }, 400);
+    var selesai = function(){ clearInterval(tk); };
     x.onload = function(){
-      jalan--;
+      selesai(); jalan--;
       var oke = x.status >= 200 && x.status < 300;
       try{ oke = oke && JSON.parse(x.responseText).ok !== false; }catch(e){}
       if (oke){ tampil('✓ Tersimpan di Google Drive', 100, '', 'ok'); tutup(2500); } else tutup(0);
       try{ ok(new Response(x.responseText, { status: x.status >= 200 && x.status <= 599 ? x.status : 200, headers:{ 'Content-Type':'application/json' } })); }
       catch(e){ ok({ ok:true, status:200, json:function(){ return Promise.resolve(JSON.parse(x.responseText)); }, text:function(){ return Promise.resolve(x.responseText); } }); }
     };
-    x.onerror = x.ontimeout = x.onabort = function(){ jalan--; tutup(0); gagal(new TypeError('Failed to fetch')); };
+    x.onerror = x.ontimeout = x.onabort = function(){ selesai(); jalan--; tutup(0); gagal(new TypeError('Failed to fetch')); };
     x.send(init.body);
   });
 };
+})();</script>
+<style>/* KB-SELESAI (8 Des): alur laporan Kebersihan disamakan dengan Persiapan */
+#kbSelesai{position:fixed;inset:0;z-index:2147482000;background:rgba(30,20,60,.45);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:24px 12px}
+#kbSelesai[hidden]{display:none}
+#kbSelesai .bx{background:#fff;border-radius:18px;max-width:560px;width:100%;padding:18px;box-shadow:0 18px 50px rgba(30,20,80,.35);font-family:inherit;color:#2b2540}
+#kbSelesai h3{margin:0 0 2px;font-size:20px;color:#2f8f6b}#kbSelesai .sub{margin:0 0 10px;color:#6b6585;font-size:13.5px}
+#kbSelesai pre{white-space:pre-wrap;font-family:inherit!important;background:#f6f4fd;border:1px solid #e3ddf7;border-radius:12px;padding:10px;font:13px/1.45 inherit;max-height:240px;overflow:auto}
+#kbSelesai .st{border-radius:12px;padding:9px 11px;margin:8px 0;font-size:13.5px;background:#f3f0ff}#kbSelesai .st small{display:block;color:#6b6585;margin-top:2px}
+#kbSelesai .st.ok{background:#e3f7ee}#kbSelesai .st.gagal{background:#fdecea}
+#kbSelesai .b{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:46px;border-radius:12px;border:1.5px solid #d9d3f5;background:#fff;color:#3b2f8f;font:700 15px inherit;font-family:inherit;margin-top:8px;cursor:pointer;text-decoration:none}
+#kbSelesai .b.wa{background:#25D366;border-color:#25D366;color:#fff}#kbSelesai .b.p{background:#4b3b9a;border-color:#4b3b9a;color:#fff}
+#kbSelesai .d2{display:grid;grid-template-columns:1fr 1fr;gap:8px}#kbSelesai .d2 .b{margin-top:8px}
+</style>
+<script>(function(){/* KB-SELESAI */
+  function esc(t){ return String(t == null ? '' : t).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  var URL_GS = 'https://script.google.com/macros/s/AKfycbzkl3-52VXG-SGVwdQDm2bKzjacVB-SHHuhP3zyU3NvZlCwMELssd_XxVGfGV4YFHlriA/exec', terakhir = null, jalan = false;
+  function teksWA(d){
+    var s = stats(d), b = ['*BERITA ACARA PEMERIKSAAN KEBERSIHAN DAPUR*', (typeof CFG !== 'undefined' && CFG.sppg) ? CFG.sppg : '', fmtTgl(d.tgl) + (d.jam ? ' · ' + d.jam + ' WIB' : '') + (d.waktu ? ' (' + d.waktu + ')' : ''), 'Petugas: ' + (d.petugas || '-'), ''];
+    b.push('Ruangan: ' + d.ruang.length + ' diperiksa' + (s.rk.length ? ', *' + s.rk.length + ' belum bersih*: ' + s.rk.map(function(x){ return x.n; }).join(', ') : (s.blank ? '' : ', semua bersih ✅')));
+    b.push('Peralatan: ' + d.alat.length + ' diperiksa' + (s.ak.length ? ', *' + s.ak.length + ' belum bersih*: ' + s.ak.map(function(x){ return x.n; }).join(', ') : (s.blank ? '' : ', semua bersih ✅')));
+    if (s.ar.length) b.push('Peralatan rusak: ' + s.ar.map(function(x){ return x.n + ' (' + x.kd + ')'; }).join(', '));
+    if (s.blank) b.push('⚠️ ' + s.blank + ' item belum diperiksa');
+    if (d.catatan) b.push('', '📝 ' + d.catatan);
+    return b.filter(function(x, i){ return x !== '' || i > 3; }).join('\n');
+  }
+  function kotak(){ var m = document.getElementById('kbSelesai'); if (!m){ m = document.createElement('div'); m.id = 'kbSelesai'; m.hidden = true; document.body.appendChild(m); } return m; }
+  function status(cls, judul, sub, coba){ var e = document.getElementById('kbSt'); if (!e) return; e.className = 'st ' + cls; e.innerHTML = '<b>' + judul + '</b><small>' + esc(sub || '') + '</small>' + (coba ? '<button type="button" class="b" id="kbCoba">Coba lagi</button>' : ''); var c = document.getElementById('kbCoba'); if (c) c.onclick = unggah; }
+  async function unggah(){
+    if (!terakhir || jalan) return; if (!URL_GS){ status('gagal', 'Apps Script belum disetel', ''); return; }
+    jalan = true; status('', '⏳ Menyimpan salinan PDF ke Google Drive…', terakhir.nama);
+    try{
+      var r = await (await fetch(URL_GS, { method:'POST', body:JSON.stringify({ aksi:'unggah_app', app:'KEBERSIHAN', tanggal:terakhir.d.tgl, petugas:terakhir.d.petugas || '', folderId:window.__kbFld(), data:await window.__kbB64(terakhir.blob) }) })).json();
+      if (!r.ok) throw new Error(r.pesan || 'Gagal');
+      terakhir.d.drive = { url:r.data.url, nama:r.data.nama, waktu:Date.now() }; try{ saveDocs(); }catch(e){}
+      status('ok', '✓ Tersimpan di Google Drive', r.data.nama);
+    }catch(e){ status('gagal', 'Belum terunggah ke Drive', (!navigator.onLine ? 'Tidak ada sinyal' : e instanceof TypeError ? 'Koneksi gagal' : e.message) + ' — PDF aman di HP.', true); }
+    jalan = false;
+  }
+  window.__kbDrive = async function(btn){
+    if (!cur) return; var s = stats(cur); if (s.blank && !confirm('Masih ada ' + s.blank + ' item belum diisi. Tetap buat laporan?')) return;
+    var lama = btn ? btn.innerHTML : ''; if (btn){ btn.disabled = true; btn.textContent = 'Menyusun laporan…'; }
+    try{
+      var blob = await window.__kbBuatPdf(cur), nama = window.ktNamaFile('BA Kebersihan Dapur', cur.tgl, cur.petugas), wa = teksWA(cur);
+      terakhir = { d:cur, blob:blob, nama:nama, wa:wa };
+      var m = kotak();
+      m.innerHTML = '<div class="bx"><h3>✓ Laporan siap</h3><p class="sub">Kirim teks ini ke grup WhatsApp. PDF-nya otomatis dicadangkan ke Google Drive.</p><pre>' + esc(wa) + '</pre>' +
+        '<div class="st" id="kbSt"></div>' +
+        '<button type="button" class="b wa" id="kbBagi">📤 Bagikan PDF ke WhatsApp (+ ringkasan)</button>' +
+        '<a class="b" id="kbWa" target="_blank" rel="noopener">💬 Kirim teks ke grup WhatsApp</a>' +
+        '<div class="d2"><button type="button" class="b" id="kbSalin">Salin teks</button><button type="button" class="b" id="kbUnduh">⬇ Unduh PDF</button></div>' +
+        '<button type="button" class="b p" id="kbTutup">← Kembali ke isian</button></div>';
+      m.hidden = false; m.scrollTop = 0;
+      document.getElementById('kbWa').href = 'https://wa.me/?text=' + encodeURIComponent(wa);
+      document.getElementById('kbSalin').onclick = async function(){ try{ await navigator.clipboard.writeText(wa); alert('Teks laporan disalin'); }catch(e){ alert('Tekan lama teks lalu Salin'); } };
+      document.getElementById('kbUnduh').onclick = function(){ window.ktUnduh(blob, nama); };
+      document.getElementById('kbBagi').onclick = async function(){ var f = new File([blob], nama, {type:'application/pdf'});
+        if (navigator.canShare && navigator.canShare({files:[f]})){ try{ await navigator.share({ files:[f], title:nama, text:wa }); }catch(e){} }
+        else { window.ktUnduh(blob, nama); window.open('https://wa.me/?text=' + encodeURIComponent(wa), '_blank'); } };
+      document.getElementById('kbTutup').onclick = function(){ m.hidden = true; try{ render(); }catch(e){} };
+      unggah();
+    }catch(e){ alert('Laporan gagal dibuat: ' + (e.message || e)); }
+    if (btn){ btn.disabled = false; btn.innerHTML = lama; }
+  };
+  /* label tombol disamakan: "Buat laporan (PDF)" */
+  function label(){ ['kbDriveSide', 'kbDriveIn'].forEach(function(id){ var b = document.getElementById(id); if (b && !/Buat laporan/.test(b.textContent) && !b.disabled) b.lastChild && (b.innerHTML = b.innerHTML.replace(/☁ Terkirim ✓ — simpan ulang ke Drive|☁ Simpan PDF ke Drive|Simpan PDF ke Drive/, '📄 Buat laporan (PDF + Drive)')); }); }
+  var _r = render; render = function(){ var x = _r.apply(this, arguments); try{ label(); }catch(e){} return x; };
+  setTimeout(label, 500);
 })();</script>
 </body>
 </html>

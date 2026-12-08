@@ -1973,7 +1973,7 @@ async function muatSajian(){
   if (!BACKUP_URL || !tgl){ st.className = 'sj-st'; st.textContent = 'Isi jumlah porsi dan berat matang per porsi dari gramasi menu hari ini.'; isiSajianForm(); return; }
   st.className = 'sj-st'; st.textContent = 'Memuat laporan Tim Pemorsian…';
   let rows;
-  try{ const j = await (await fetch(BACKUP_URL + '?aksi=produksi&tanggal=' + tgl)).json(); if (!j.ok) throw new Error(j.pesan); rows = j.data || []; }
+  try{ const j = await (await fetch(BACKUP_URL + '?aksi=produksi&tanggal=' + tgl)).json(); if (!j.ok) throw new Error(j.pesan); rows = Array.isArray(j.data) ? j.data : []; }
   catch(e){ st.className = 'sj-st w'; st.innerHTML = 'Laporan Tim Pemorsian belum bisa dimuat (periksa sinyal). Bisa diisi manual.<button type="button" data-sjmuat>Coba lagi</button>'; return; }
   if (tgl !== $('#tanggal').value) return;
   const akhir = j => rows.filter(r => r.jenis === j && r.data).sort((a,b) => String(a.waktu).localeCompare(String(b.waktu))).pop();
@@ -2491,19 +2491,20 @@ function tampilPdf(d, fotos){
       const blob = buatPdfLokal(d, fotos);
       if (pdfUrl) URL.revokeObjectURL(pdfUrl);
       pdfUrl = URL.createObjectURL(blob);
-      const nama = 'Laporan Tim Cuci Ompreng ' + d.tanggal + ' - ' + d.petugas.replace(/[\\/:*?"<>|]/g,'') + '.pdf';
+      const nama = window.ktNamaFile('Laporan Tim Cuci Ompreng', d.tanggal, d.petugas);
       const file = new File([blob], nama, {type:'application/pdf'});
       const bisaBagi = !!(navigator.canShare && navigator.canShare({files:[file]}));
       const lebar = window.matchMedia('(min-width: 700px)').matches;
       wadah.innerHTML =
         (lebar ? `<iframe class="pdfview" src="${pdfUrl}" title="Pratinjau PDF"></iframe>` : '') +
         `<div class="pdfok">
-          <a class="btn p" href="${pdfUrl}" target="_blank" rel="noopener">Buka PDF</a>
+          <button class="btn p" type="button" id="btnUnduhPdf">⬇ Unduh PDF</button>
           <button class="btn s" type="button" id="btnXls">📊 Unduh Excel</button><button class="btn s" type="button" id="btnDoc">📝 Unduh Word</button><a class="btn p" id="btnWaTeks" target="_blank" rel="noopener" style="background:#25D366;border-color:#25D366">💬 Kirim ke grup WhatsApp + PDF</a>
         </div>`;
       const cap = captionRingkas(window.L_CUCI, tglPanjang(d.tanggal, true), d.petugas), namaE = nama.replace(/\.pdf$/i, '');
       const bBagi = $('#btnBagi'); if (bisaBagi && bBagi) bBagi.onclick = () => navigator.share({files:[file], title:nama, text:cap}).catch(()=>{});   /* FIX-BAGI-NULL */
       $('#btnWaTeks').href = 'https://wa.me/?text=' + encodeURIComponent(cap);
+      $('#btnUnduhPdf').onclick = () => window.ktUnduh(file, nama);
       window.__waPdf = { file, url: pdfUrl, cap };  /* WA-PDF */
       $('#btnXls').onclick = async () => { try{ await unduhExcelLaporan(window.L_CUCI, namaE); }catch(e){ alert('Excel gagal dibuat: ' + e.message); } };
       $('#btnDoc').onclick = () => { try{ unduhWordLaporan(window.L_CUCI, namaE, KOP); }catch(e){ alert('Word gagal dibuat: ' + e.message); } };
@@ -3122,6 +3123,29 @@ document.addEventListener('click',function(e){
 @keyframes ucGeser{from{background-position:200% 0}to{background-position:0 0}}
 </style>
 <script>(function(){/* UNGGAH-CEPAT */
+/* NAMA-FILE (8 Des): nama PDF jelas — "Laporan Tim Persiapan - Selasa, 8 Desember 2026 - Pukul 17.35 WIB - NAMA.pdf" */
+window.ktNamaFile = function(judul, tanggal, petugas){
+  var H = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'], B = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+  var m = String(tanggal || '').match(/^(\d{4})-(\d{2})-(\d{2})/), d = m ? new Date(+m[1], +m[2] - 1, +m[3]) : new Date(), n = new Date(), z = function(x){ return String(x).padStart(2, '0'); };
+  var s = [judul, H[d.getDay()] + ', ' + d.getDate() + ' ' + B[d.getMonth()] + ' ' + d.getFullYear(), 'Pukul ' + z(n.getHours()) + '.' + z(n.getMinutes()) + ' WIB', String(petugas || '').trim()].filter(Boolean).join(' - ');
+  return s.replace(/[\\/:*?"<>|]/g, '').replace(/\s+/g, ' ').trim() + '.pdf';
+};
+/* KT-UNDUH (8 Des): unduh PDF yang andal di HP (iPhone/Android, juga aplikasi terpasang) dan laptop */
+window.ktUnduh = async function(blob, nama){
+  try{
+    nama = nama || 'laporan.pdf'; if (!(blob instanceof Blob)) throw new Error('PDF belum ada');
+    var file = null; try{ file = new File([blob], nama, { type: blob.type || 'application/pdf' }); }catch(e){}
+    var hp = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform));
+    if (hp && file && navigator.canShare && navigator.canShare({ files:[file] })){
+      try{ await navigator.share({ files:[file], title:nama }); return 'share'; }catch(e){ if (e && e.name === 'AbortError') return 'batal'; }
+    }
+    var url = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = url; a.download = nama; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove();
+    if (hp) setTimeout(function(){ try{ window.open(url, '_blank'); }catch(e){} }, 700);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 60000);
+    return 'unduh';
+  }catch(e){ alert('PDF gagal diunduh: ' + (e.message || e)); return 'gagal'; }
+};
 if (window.__unggahCepat) return; window.__unggahCepat = 1;
 var GS = /^https:\/\/script\.google\.com\/macros\/s\/[^\/]+\/exec/;
 var URL_BAWAAN = 'https://script.google.com/macros/s/AKfycbzkl3-52VXG-SGVwdQDm2bKzjacVB-SHHuhP3zyU3NvZlCwMELssd_XxVGfGV4YFHlriA/exec';
@@ -3171,21 +3195,24 @@ if (asli) window.fetch = function(input, init){
     jalan++;
     tampil('☁ Mengunggah PDF ke Drive…', 0, 'Ukuran ± ' + mb(total) + ' — boleh lanjut mengisi, jangan tutup aplikasi');
     x.open('POST', u, true);
-    x.upload.onprogress = function(e){
-      var n = e.lengthComputable ? e.total : total, pr = Math.min(99, Math.round(e.loaded / n * 100));
-      if (pr < 99) tampil('☁ Mengunggah PDF ke Drive…', pr, mb(e.loaded) + ' dari ' + mb(n) + ' — boleh lanjut mengisi, jangan tutup aplikasi');
-      else tampil('⏳ Disimpan Google Drive…', null, 'Terkirim. Google sedang menyimpan file & mencatat ke spreadsheet', 'proses');
-    };
-    x.upload.onload = function(){ tampil('⏳ Disimpan Google Drive…', null, 'Terkirim. Google sedang menyimpan file & mencatat ke spreadsheet', 'proses'); };
+    /* PERBAIKAN 8 Des: JANGAN pasang listener progres unggah (upload.onprogress) — listener upload membuat browser mengirim
+       preflight CORS (OPTIONS) yang tidak dilayani Apps Script, sehingga unggah PDF selalu gagal.
+       Persen di bawah ini perkiraan dari waktu (±250 KB/detik). */
+    var t0 = Date.now(), est = Math.max(2000, total / 250), tk = setInterval(function(){
+      var pr = Math.min(95, Math.round((Date.now() - t0) / est * 100));
+      if (pr < 95) tampil('☁ Mengunggah PDF ke Drive…', pr, 'Ukuran ± ' + mb(total) + ' — boleh lanjut mengisi, jangan tutup aplikasi');
+      else tampil('⏳ Disimpan Google Drive…', null, 'Google sedang menyimpan file & mencatat ke spreadsheet', 'proses');
+    }, 400);
+    var selesai = function(){ clearInterval(tk); };
     x.onload = function(){
-      jalan--;
+      selesai(); jalan--;
       var oke = x.status >= 200 && x.status < 300;
       try{ oke = oke && JSON.parse(x.responseText).ok !== false; }catch(e){}
       if (oke){ tampil('✓ Tersimpan di Google Drive', 100, '', 'ok'); tutup(2500); } else tutup(0);
       try{ ok(new Response(x.responseText, { status: x.status >= 200 && x.status <= 599 ? x.status : 200, headers:{ 'Content-Type':'application/json' } })); }
       catch(e){ ok({ ok:true, status:200, json:function(){ return Promise.resolve(JSON.parse(x.responseText)); }, text:function(){ return Promise.resolve(x.responseText); } }); }
     };
-    x.onerror = x.ontimeout = x.onabort = function(){ jalan--; tutup(0); gagal(new TypeError('Failed to fetch')); };
+    x.onerror = x.ontimeout = x.onabort = function(){ selesai(); jalan--; tutup(0); gagal(new TypeError('Failed to fetch')); };
     x.send(init.body);
   });
 };
