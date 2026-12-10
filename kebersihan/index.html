@@ -213,6 +213,14 @@ table.grid td.jml input{text-align:right;font-weight:700;font-variant-numeric:ta
 .fcell{height:39px}
 .bulk{display:none}
 .bulk.on{display:inline-flex}</style>
+<script>/* FOLDER-PUSAT (10 Des 2026): folder Drive diatur Kepala SPPG di sheet Config Agen Rekap, diambil otomatis */
+(function(){var U='https://script.google.com/macros/s/AKfycbxzBprn2PYhrfFA5vBcS1NASFiEwSih61YuZD_FE1dW5bOqaw7CUfY0vFOULjAalOdMog/exec',K='folder-pusat';
+window.FolderPusat={data:function(){try{return JSON.parse(localStorage.getItem(K)||'null')}catch(e){return null}},
+id:function(k){var o=this.data();return(o&&o.folder&&o.folder[k])||''},
+link:function(k){var i=this.id(k);return i?'https://drive.google.com/drive/folders/'+i:''},
+nama:function(k){var o=this.data();return(o&&o.info&&o.info[k]&&o.info[k].nama)||''},
+segarkan:function(){if(!window.fetch)return Promise.resolve(null);return fetch(U+'?aksi=folder&t='+Date.now()).then(function(r){return r.json()}).then(function(o){if(o&&o.ok&&o.folder){try{localStorage.setItem(K,JSON.stringify(o))}catch(e){}try{document.dispatchEvent(new Event('folderpusat'))}catch(e){}}return o}).catch(function(){return null})}};
+window.FolderPusat.segarkan();})();</script>
 </head>
 <body>
 <div class="app">
@@ -667,7 +675,7 @@ setTimeout(pasang,300);})();</script>
 <script>/* KEBERSIHAN-DRIVE: buat PDF (jsPDF) lalu simpan ke Google Drive lewat Apps Script Laporan Ketua Tim; folder dari Pengaturan > tab Kebersihan */
 (function(){
   var URL_GS = 'https://script.google.com/macros/s/AKfycbzkl3-52VXG-SGVwdQDm2bKzjacVB-SHHuhP3zyU3NvZlCwMELssd_XxVGfGV4YFHlriA/exec';
-  function fld(){ try{ var M = JSON.parse(localStorage.getItem('prod.folderPdfApp') || '{}') || {}, u = String(M.kebersihan || '');
+  function fld(){ if(window.FolderPusat&&FolderPusat.id('laporan.kebersihan'))return FolderPusat.id('laporan.kebersihan'); try{ var M = JSON.parse(localStorage.getItem('prod.folderPdfApp') || '{}') || {}, u = String(M.kebersihan || '');
     var m = u.match(/folders\/([A-Za-z0-9_-]{10,})/) || u.match(/[?&]id=([A-Za-z0-9_-]{10,})/) || u.match(/^([A-Za-z0-9_-]{20,})$/); return m ? m[1] : ''; }catch(e){ return ''; } }
   function muat(src){ return new Promise(function(ok, no){ var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = function(){ no(new Error('Pustaka PDF gagal dimuat — periksa sinyal.')); }; document.head.appendChild(s); }); }
   async function lib(){

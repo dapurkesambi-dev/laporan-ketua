@@ -369,6 +369,14 @@ label{font-size:12.5px}
 .hseg button.on .ik{opacity:1}
 @media (max-width:899px){.hseg button{font-size:14.5px!important;gap:7px}
 .hseg button .ik{font-size:12px}}</style>
+<script>/* FOLDER-PUSAT (10 Des 2026): folder Drive diatur Kepala SPPG di sheet Config Agen Rekap, diambil otomatis */
+(function(){var U='https://script.google.com/macros/s/AKfycbxzBprn2PYhrfFA5vBcS1NASFiEwSih61YuZD_FE1dW5bOqaw7CUfY0vFOULjAalOdMog/exec',K='folder-pusat';
+window.FolderPusat={data:function(){try{return JSON.parse(localStorage.getItem(K)||'null')}catch(e){return null}},
+id:function(k){var o=this.data();return(o&&o.folder&&o.folder[k])||''},
+link:function(k){var i=this.id(k);return i?'https://drive.google.com/drive/folders/'+i:''},
+nama:function(k){var o=this.data();return(o&&o.info&&o.info[k]&&o.info[k].nama)||''},
+segarkan:function(){if(!window.fetch)return Promise.resolve(null);return fetch(U+'?aksi=folder&t='+Date.now()).then(function(r){return r.json()}).then(function(o){if(o&&o.ok&&o.folder){try{localStorage.setItem(K,JSON.stringify(o))}catch(e){}try{document.dispatchEvent(new Event('folderpusat'))}catch(e){}}return o}).catch(function(){return null})}};
+window.FolderPusat.segarkan();})();</script>
 </head><body>
 <aside id="side"><div class="brand"><img id="hlogo" alt="Logo BGN"><div class="bt"><b>Log Driver MBG</b><small>by anton_tubagus</small></div><button type="button" id="menuBtn" aria-label="Menu">☰</button><button type="button" id="sideTog" aria-label="Sembunyikan menu" title="Sembunyikan / tampilkan menu">«</button></div>
 <div id="sideBody"><nav role="tablist"><button role="tab" data-t="hari" aria-selected="true" title="Hari ini"><svg viewBox="0 0 24 24"><path d="M3 13h2l2-6h10l2 6h2v5h-2a2 2 0 0 1-4 0H9a2 2 0 0 1-4 0H3z"/></svg><span>Hari ini</span></button><button role="tab" data-t="rekap" aria-selected="false" title="Rekap bulanan"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Rekap bulanan</span></button></nav>
@@ -637,7 +645,10 @@ const ompTot=d=>{let h=0,r=0;for(const id in d.omp){h+=int(d.omp[id].h);r+=int(d
 
 /* ---------- simpan ---------- */
 const setSync=t=>{$('sync').textContent=t};
-function save(){loc[key()]=doc;try{localStorage.setItem(LKEY,JSON.stringify(loc))}catch(e){}
+/* RINGAN (10 Des 2026): tulis ke memori HP ditunda 0,8 dtk; langsung saat aplikasi ditutup/disembunyikan */
+function saveLokal(){clearTimeout(window._lsT);window._lsT=0;try{localStorage.setItem(LKEY,JSON.stringify(loc))}catch(e){}}
+window.addEventListener('pagehide',()=>{if(window._lsT)saveLokal()});document.addEventListener('visibilitychange',()=>{if(document.hidden&&window._lsT)saveLokal()});
+function save(){loc[key()]=doc;clearTimeout(window._lsT);window._lsT=setTimeout(saveLokal,800);
   if(ref){dirty=true;setSync('Menyimpan…');clearTimeout(pt);pt=setTimeout(push,800)}}
 async function push(){if(!ref||!dirty)return;if(writing){setTimeout(push,500);return}writing=true;dirty=false;
   try{await ref.set({...doc,at:Date.now()});setSync('Tersimpan & tersinkron ✓')}catch(e){dirty=true;setSync(e.code==='invalid_argument'?'Akun ini hanya bisa melihat':'Gagal sinkron, dicoba lagi');if(e.code!=='invalid_argument')setTimeout(push,4000)}
@@ -835,7 +846,7 @@ function capShow(r,U,A){let m=$('capM');if(!m){m=document.createElement('div');m
   $('capN').onclick=()=>{close();const s=$('mobil');s.value='';s.dispatchEvent(new Event('change',{bubbles:true}));window.scrollTo({top:0,behavior:'smooth'});toast('Pilih mobil untuk laporan berikutnya')}}
 
 /* ---------- pengaturan & unggah ke Drive ---------- */
-const SKEY='driver-setting-v1';const SET=(()=>{try{return JSON.parse(localStorage.getItem(SKEY))||{}}catch(e){return{}}})();/* SATU-SCRIPT: Driver memakai Apps Script yang sama dengan aplikasi Laporan Ketua Tim */if(!SET.url||['https://script.google.com/macros/s/AKfycbyAU4vvMTaPErHGBwEJNMQIEnmEMldgEYttHNkLhBY2BWkS6lscXWuvh0oCZy3xc67dvA/exec','https://script.google.com/macros/s/AKfycbwRSoW3hSOKyZ1Q3WpqZ9bpF05i61uuQbTGWwTFJUmTE9sIxXJF9p8qi7MMxZFfX-py/exec','https://script.google.com/macros/s/AKfycbx9pgD95Rs-uiUucNdxgMoxHi6qhsxxKqDlPzyR1moV0GDkeAljKyz6uj3rq-H3pQLJPA/exec'].includes(SET.url))SET.url='https://script.google.com/macros/s/AKfycbzkl3-52VXG-SGVwdQDm2bKzjacVB-SHHuhP3zyU3NvZlCwMELssd_XxVGfGV4YFHlriA/exec';/* FOLDER-PER-APP: folder Driver diisi di Pengaturan Laporan Ketua Tim > tab Driver */const fldDef=()=>{try{return (JSON.parse(localStorage.getItem('prod.folderPdfApp')||'{}')||{}).driver||''}catch(e){return ''}};
+const SKEY='driver-setting-v1';const SET=(()=>{try{return JSON.parse(localStorage.getItem(SKEY))||{}}catch(e){return{}}})();/* SATU-SCRIPT: Driver memakai Apps Script yang sama dengan aplikasi Laporan Ketua Tim */if(!SET.url||['https://script.google.com/macros/s/AKfycbyAU4vvMTaPErHGBwEJNMQIEnmEMldgEYttHNkLhBY2BWkS6lscXWuvh0oCZy3xc67dvA/exec','https://script.google.com/macros/s/AKfycbwRSoW3hSOKyZ1Q3WpqZ9bpF05i61uuQbTGWwTFJUmTE9sIxXJF9p8qi7MMxZFfX-py/exec','https://script.google.com/macros/s/AKfycbx9pgD95Rs-uiUucNdxgMoxHi6qhsxxKqDlPzyR1moV0GDkeAljKyz6uj3rq-H3pQLJPA/exec'].includes(SET.url))SET.url='https://script.google.com/macros/s/AKfycbzkl3-52VXG-SGVwdQDm2bKzjacVB-SHHuhP3zyU3NvZlCwMELssd_XxVGfGV4YFHlriA/exec';/* FOLDER-PER-APP: folder Driver diisi di Pengaturan Laporan Ketua Tim > tab Driver */const fldDef=()=>{if(window.FolderPusat&&FolderPusat.link('laporan.driver'))return FolderPusat.link('laporan.driver');try{return (JSON.parse(localStorage.getItem('prod.folderPdfApp')||'{}')||{}).driver||''}catch(e){return ''}};
 const folderId=u=>{const x=String(u||'').match(/folders\/([\w-]{10,})/)||String(u||'').match(/[?&]id=([\w-]{10,})/)||String(u||'').match(/^([\w-]{20,})$/);return x?x[1]:''};
 function openSet(){let m=$('setM');if(!m){m=document.createElement('div');m.id='setM';m.className='ovl';document.body.appendChild(m)}
   m.innerHTML=`<div class="mbox"><h3>Pengaturan</h3>

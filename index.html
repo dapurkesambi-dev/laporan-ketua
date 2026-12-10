@@ -1221,6 +1221,14 @@ html.vp-laptop #sideMode{background:#4b3b9a!important;color:#fff!important;borde
 html.vp-laptop .wm,html.vp-laptop #sideOpen,html.vp-laptop #menuBtn{display:none!important}
 html.vp-laptop *{scroll-behavior:auto!important}
 </style>
+<script>/* FOLDER-PUSAT (10 Des 2026): folder Drive diatur Kepala SPPG di sheet Config Agen Rekap, diambil otomatis */
+(function(){var U='https://script.google.com/macros/s/AKfycbxzBprn2PYhrfFA5vBcS1NASFiEwSih61YuZD_FE1dW5bOqaw7CUfY0vFOULjAalOdMog/exec',K='folder-pusat';
+window.FolderPusat={data:function(){try{return JSON.parse(localStorage.getItem(K)||'null')}catch(e){return null}},
+id:function(k){var o=this.data();return(o&&o.folder&&o.folder[k])||''},
+link:function(k){var i=this.id(k);return i?'https://drive.google.com/drive/folders/'+i:''},
+nama:function(k){var o=this.data();return(o&&o.info&&o.info[k]&&o.info[k].nama)||''},
+segarkan:function(){if(!window.fetch)return Promise.resolve(null);return fetch(U+'?aksi=folder&t='+Date.now()).then(function(r){return r.json()}).then(function(o){if(o&&o.ok&&o.folder){try{localStorage.setItem(K,JSON.stringify(o))}catch(e){}try{document.dispatchEvent(new Event('folderpusat'))}catch(e){}}return o}).catch(function(){return null})}};
+window.FolderPusat.segarkan();})();</script>
 </head>
 <body>
 <aside id="side"><div class="brand"><img id="hlogo" alt="Logo BGN"><div class="bt"><b>Laporan Ketua Tim</b><span class="bt2">Dapur Kesambi</span><small>by anton_tubagus</small></div><button type="button" id="menuBtn" aria-label="Menu">☰</button><button type="button" id="sideTog" aria-label="Sembunyikan menu" title="Sembunyikan menu">☰</button></div>
@@ -1505,7 +1513,7 @@ const LOGO_RASIO = 258/260;
 /* ===================================================================== */
 const $ = s => document.querySelector(s);
 const simpan = (k,v) => { try{ localStorage.setItem('prod.'+k, JSON.stringify(v)); }catch(e){} };
-const baca = (k,d) => { try{ const v = localStorage.getItem('prod.'+k); return v==null?d:JSON.parse(v); }catch(e){ return d; } };
+const baca = (k,d) => { try{ if (String(k).indexOf('draf.') === 0 && window.__flushDraf) window.__flushDraf(); const v = localStorage.getItem('prod.'+k); return v==null?d:JSON.parse(v); }catch(e){ return d; } };
 const hapus = k => { try{ localStorage.removeItem('prod.'+k); }catch(e){} };
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 const angka = s => { const t = String(s==null?'':s).trim().replace(/\s/g,'').replace(',','.'); if (t==='') return NaN; const v = Number(t); return isNaN(v)?NaN:v; };
@@ -1619,7 +1627,14 @@ function muat(){
   /* FOTO-LENGKAP: draf lama punya satu kolom "foto" -> dipindah ke "fotoBersih" */
   S.items.forEach(r => { if (r && Array.isArray(r.foto)){ if (r.foto.length && !(Array.isArray(r.fotoBersih) && r.fotoBersih.length)) r.fotoBersih = r.foto; delete r.foto; } });
 }
-const simpanDraf = () => simpan('draf.'+TIMAKTIF, S);
+/* RINGAN (10 Des 2026): draf (berisi foto) tidak lagi ditulis tiap ketukan; ditunda 0,8 dtk setelah berhenti mengetik.
+   Kunci & objek dicatat saat dipanggil, jadi pindah tim tidak menghilangkan isian. Langsung disimpan saat aplikasi ditutup/disembunyikan. */
+const _drafTunda = {}; let _drafT = 0;
+const simpanDrafSegera = () => { clearTimeout(_drafT); Object.keys(_drafTunda).forEach(k => { simpan(k, _drafTunda[k]); delete _drafTunda[k]; }); };
+const simpanDraf = () => { _drafTunda['draf.'+TIMAKTIF] = S; clearTimeout(_drafT); _drafT = setTimeout(simpanDrafSegera, 800); };
+window.__flushDraf = simpanDrafSegera;
+window.addEventListener('pagehide', simpanDrafSegera);
+document.addEventListener('visibilitychange', () => { if (document.hidden) simpanDrafSegera(); });
 
 /* ---------------------------- Perhitungan ---------------------------- */
 /* Rentang rasio matang wajar (hasil matang ÷ bahan bersih mentah), dicocokkan dari nama olahan.
@@ -2503,7 +2518,7 @@ function bukaId(buka){ const c = $('.idcard'); if (!c) return; c.classList.toggl
 let idTimTerakhir = null;
 $('.idcard>h2').addEventListener('click', () => bukaId($('.idcard').classList.contains('tutup')));
 $('#idSum').addEventListener('click', () => bukaId(true));
-$('.idcard').addEventListener('input', () => setTimeout(() => { ringkasId(); renderStatusIsi(); }, 0));
+$('.idcard').addEventListener('input', () => { clearTimeout(window._rsT); window._rsT = setTimeout(() => { ringkasId(); renderStatusIsi(); }, 250); });
 $('.idcard').addEventListener('change', () => setTimeout(ringkasId, 0));
 /* HURUF-KAPITAL: semua isian teks (nama, wadah, penyebab, catatan, petugas, menu, dll.) otomatis huruf kapital.
    Dipasang di fase capture supaya penangan lain sudah membaca nilai yang kapital. */
@@ -3974,7 +3989,7 @@ function kunciSetelanFrame(f){ try{ const d = f.contentDocument, st = d.createEl
 { const _sa = siapApp; siapApp = function(k){ const baru = !appFrame[k], f = _sa(k); if (baru && k !== 'cuci-ompreng') f.addEventListener('load', () => kunciSetelanFrame(f)); return f; }; }
 /* FOLDER-PDF: folder Google Drive tujuan arsip PDF (diisi di Pengaturan > Umum, berlaku untuk semua tim di HP ini) */
 /* FOLDER-PER-APP: satu aplikasi satu folder Drive (Produksi, Cuci Ompreng, Driver) — prod.folderPdfApp */
-function folderPdfLink(app){ app = app || 'produksi'; try{ const M = JSON.parse(localStorage.getItem('prod.folderPdfApp') || '{}') || {}; if (M[app] != null) return M[app] || ''; if (app === 'produksi') return JSON.parse(localStorage.getItem('prod.folderPdf') || '""') || ''; }catch(e){} return ''; }
+function folderPdfLink(app){ app = app || 'produksi'; var _fp={produksi:'laporan.persiapan','cuci-ompreng':'laporan.cuci',driver:'laporan.driver',kebersihan:'laporan.kebersihan'}[app]; if(_fp&&window.FolderPusat&&FolderPusat.link(_fp)) return FolderPusat.link(_fp); try{ const M = JSON.parse(localStorage.getItem('prod.folderPdfApp') || '{}') || {}; if (M[app] != null) return M[app] || ''; if (app === 'produksi') return JSON.parse(localStorage.getItem('prod.folderPdf') || '""') || ''; }catch(e){} return ''; }
 function folderPdfId(app){ const u = folderPdfLink(app); const m = String(u).match(/folders\/([A-Za-z0-9_-]{10,})/) || String(u).match(/[?&]id=([A-Za-z0-9_-]{10,})/) || String(u).match(/^([A-Za-z0-9_-]{20,})$/); return m ? m[1] : ''; }
 
 /* FOLDER-PDF: simpan link folder dari Pengaturan */
@@ -3990,7 +4005,7 @@ function renderAtur(tab){
   if (!d){ d = document.createElement('dialog'); d.id = 'aturDlg'; d.className = 'peta petaDlg aturDlg'; document.body.appendChild(d); }
   const D = baca('datasheet', {}) || {}, A = baca('acuanRasio', null);
   const kol = k => `<div class="at-row"><label for="ds-${k}">Link Datasheet (spreadsheet)</label><input id="ds-${k}" data-ds="${k}" type="url" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://docs.google.com/spreadsheets/d/…" value="${esc(D[k] || '')}"></div>`;
-  const fol = (k, isi) => `<div class="at-row"><label for="atFolder-${k}">📁 Link folder Google Drive untuk PDF</label><input id="atFolder-${k}" data-fapp="${k}" type="url" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://drive.google.com/drive/folders/…" value="${esc(folderPdfLink(k))}"></div>
+  const fol = (k, isi) => `<div class="at-row"><label for="atFolder-${k}">📁 Link folder Google Drive untuk PDF <span style="font-size:12px;color:#6b4e00;background:#fff4d6;border-radius:6px;padding:1px 6px">🔒 diatur oleh Kepala SPPG</span></label><input id="atFolder-${k}" data-fapp="${k}" readonly style="background:#f3f4f6" type="url" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://drive.google.com/drive/folders/…" value="${esc(folderPdfLink(k))}"></div>
       <div class="at-hint" id="atFolderInfo-${k}">${folderPdfId(k) ? '✅ PDF ' + isi + ' disimpan otomatis ke folder ini (subfolder per tim & per bulan).' : folderPdfLink(k) ? '⚠️ Link tidak dikenali — salin link folder dari Google Drive (…/drive/folders/…).' : 'Kosongkan untuk memakai folder arsip bawaan.'} Folder harus milik / dibagikan (Editor) ke akun pemilik Apps Script.</div>`;
   const isi = {
     umum: `<div class="at-sec"><div class="at-hint">Pengaturan ini berlaku di HP ini. Sandi melindungi Pengaturan & Datasheet semua aplikasi (terbuka 10 menit setelah sandi benar).</div>
