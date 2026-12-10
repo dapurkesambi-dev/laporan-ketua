@@ -5424,5 +5424,12 @@ html.hp-shell.hp-sub body div#hpTop#hpTop#hpTop{padding-bottom:0!important}
 html.hp-shell.hp-sub body div#hpTop#hpTop#hpTop::after{display:none}
 html.hp-shell.tema-gelap body div#hpTop#hpTop#hpTop::after{background:linear-gradient(to bottom,rgba(29,27,38,.95),rgba(29,27,38,0))}
 </style>
+<style>/* BOLA-SELALU (11 Des 2026): tombol unduh mengambang selalu tampil (kecuali saat dialog/popup terbuka) */
+@media screen{html body #bolaUnduh{display:grid!important}html.hp-sub body #bolaUnduh{display:none!important}}
+</style>
+<script>(function(){/* BOLA-SELALU */var SEL=["#bawahForm > button:first-of-type", "#sideBuat"];
+document.addEventListener('click',function(e){var o=e.target.closest&&e.target.closest('#bolaUnduh');if(!o)return;
+ for(var i=0;i<SEL.length;i++){var L=document.querySelectorAll(SEL[i]);for(var j=0;j<L.length;j++)if(L[j].getClientRects().length)return;}
+ for(i=0;i<SEL.length;i++){var t=document.querySelector(SEL[i]);if(t&&!t.disabled){e.stopImmediatePropagation();e.preventDefault();t.click();return;}}},true);})();</script>
 </body>
 </html>
