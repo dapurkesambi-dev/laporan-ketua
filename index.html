@@ -4848,7 +4848,7 @@ if (asli) window.fetch = function(input, init){
 <script>fpGerbang({nama:'produksi',kartu:function(){return document.querySelector('#frm .idcard')},tanggal:function(){return ((document.getElementById('tanggal')||{}).value||'').trim()},
  kurang:function(){return [!((document.getElementById('petugas')||{}).value||'').trim()&&'Nama ketua tim',!((document.getElementById('tanggal')||{}).value||'').trim()&&'Tanggal',!(typeof S!=='undefined'&&S&&S.ttd)&&'Tanda tangan']},
  impor:function(){return document.querySelector('label[for="tgFile"]')},fileId:'tgFile',teksImpor:'masukkan PDF TakarGizi (menu & porsi terisi otomatis)'});</script>
-<script>window.__thpCfg=[{tabel:'table.sheet',baris:'tbody>tr.row',ikut:'tr.det',tombolDi:'td.c-nama',pilih:function(r){var f=[].slice.call(r.querySelectorAll(':scope>td.f')).slice(0,2);return [r.querySelector(':scope>td.rn'),r.querySelector(':scope>td.c-nama')].concat(f)}}];</script>
+<script>window.__thpCfg=[];</script>
 <style>/* TABEL-HP (10 Des 2026): tabel ramah HP -- kartu ringkas + tap detail, kolom prioritas, geser + kolom terkunci */
 .thp-tg{display:none}
 @media (max-width:640px){
@@ -4897,6 +4897,60 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
 document.addEventListener('input',jadwal,true);document.addEventListener('change',jadwal,true);
 try{MQ.addEventListener('change',jadwal)}catch(e){MQ.addListener(jadwal)}
 new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var t=ms[i].target;if(!(t.classList&&t.classList.contains('thp-tg'))){jadwal();return}}}).observe(document.documentElement,{childList:true,subtree:true});
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',jadwal);else jadwal();
+})();</script>
+<style>/* SATU-KARTU (10 Des 2026): Persiapan/Pengolahan/Pemorsian -- satu bahan satu kartu selebar layar, geser ke samping */
+.sk-nav{display:none}
+@media (max-width:899px){
+ html body .sheet-scroll:has(>table.data-sheet){overflow:visible!important;max-height:none!important}
+ html body table.sheet.data-sheet:not(#z){display:block!important;width:100%!important;min-width:0!important}
+ html body table.sheet.data-sheet:not(#z)>thead{display:none!important}
+ html body table.sheet.data-sheet:not(#z)>tbody{display:grid!important;grid-template-rows:auto auto;grid-auto-flow:column;grid-auto-columns:100%;column-gap:14px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;padding:2px 0 6px!important;scroll-padding:0}
+ html body table.sheet.data-sheet:not(#z)>tbody::-webkit-scrollbar{display:none}
+ html body table.sheet.data-sheet:not(#z)>tbody>tr{scroll-snap-align:start;scroll-snap-stop:always;min-width:0;width:auto!important;border:1.5px solid #d9cff7!important;background:var(--card,#fff)}
+ html body table.sheet.data-sheet:not(#z)>tbody>tr.row{border-radius:16px 16px 0 0!important;border-bottom:0!important}
+ html body table.sheet.data-sheet:not(#z)>tbody>tr.det{display:block!important;border-radius:0 0 16px 16px!important;border-top:1px dashed #d9cff7!important;margin-bottom:0}
+ .sk-nav{display:flex;align-items:center;gap:8px;margin:4px 12px 10px}
+ .sk-nav button{flex:none;width:40px;height:40px;min-height:40px!important;border-radius:50%;border:1.5px solid #c9bcff;background:#f3eeff;color:#4b3b9a;font-size:20px;font-weight:800;line-height:1;cursor:pointer;padding:0}
+ .sk-nav button:disabled{opacity:.35}
+ .sk-nav .sk-info{flex:1;text-align:center;min-width:0}
+ .sk-nav .sk-info b{display:block;font-size:14.5px;color:#4b3b9a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .sk-nav .sk-dots{display:flex;justify-content:center;gap:5px;margin-top:4px;flex-wrap:wrap}
+ .sk-nav .sk-dots i{width:7px;height:7px;border-radius:50%;background:#d9cff7;cursor:pointer}
+ .sk-nav .sk-dots i.on{background:#4b3b9a;width:18px;border-radius:4px}
+ .sk-nav .sk-geser{display:block;font-size:11.5px;color:var(--muted,#64748b);margin-top:2px}
+ html.tema-gelap .sk-nav button{background:#2c2c2c;border-color:#3a3a3a;color:#faf9f5}
+ html.tema-gelap body table.sheet.data-sheet:not(#z)>tbody>tr{border-color:#3a3a3a!important}
+}
+</style>
+<script>(function(){/* SATU-KARTU */
+var MQ=matchMedia('(max-width:899px)'),idx=0,nLama=0,mauAkhir=false,T=0,mutAt=0;
+function tb(){var t=document.querySelector('table.sheet.data-sheet');return t&&t.tBodies[0]}
+function baris(){var b=tb();return b?[].slice.call(b.querySelectorAll(':scope>tr.row')):[]}
+function lebar(){var R=baris();if(R.length>1)return (R[1].offsetLeft-R[0].offsetLeft)||1;var b=tb();return b?b.clientWidth+14:1}
+function kata(){var a=document.getElementById('addItem');var m=a&&/Tambah\s+(\w+)/.exec(a.textContent);return m?m[1]:'bahan'}
+function nama(r){var i=r&&r.querySelector('td.c-nama input');return (i&&i.value.trim())||''}
+function ke(i,halus){var b=tb();if(!b)return;var n=baris().length;idx=Math.max(0,Math.min(i,n-1));b.scrollTo({left:idx*lebar(),behavior:halus?'smooth':'auto'});tulis()}
+function nav(){var b=tb();if(!b)return null;var t=b.parentNode,s=t.closest('.sheet-scroll')||t,v=document.getElementById('skNav');
+ if(!v){v=document.createElement('div');v.id='skNav';v.className='sk-nav';v.innerHTML='<button type="button" data-sk="-1" aria-label="Sebelumnya">‹</button><div class="sk-info"><b></b><div class="sk-dots"></div><span class="sk-geser">geser kartu ke samping ⇆</span></div><button type="button" data-sk="1" aria-label="Berikutnya">›</button>';
+  v.addEventListener('click',function(e){var x=e.target.closest('[data-sk]');if(x){ke(idx+(+x.dataset.sk),true);return}var d=e.target.closest('.sk-dots i');if(d)ke(+d.dataset.i,true)});}
+ if(v.nextElementSibling!==s)s.parentNode.insertBefore(v,s);return v}
+function tulis(){var v=document.getElementById('skNav');if(!v)return;var R=baris(),n=R.length,k=kata();k=k.charAt(0).toUpperCase()+k.slice(1);
+ var nm=nama(R[idx]);v.querySelector('b').textContent=n?(k+' '+(idx+1)+' dari '+n+(nm?' · '+nm:'')):'Belum ada '+k.toLowerCase();
+ v.querySelector('[data-sk="-1"]').disabled=idx<=0;v.querySelector('[data-sk="1"]').disabled=idx>=n-1;
+ var d=v.querySelector('.sk-dots');if(d.children.length!==n){var h='';for(var i=0;i<n;i++)h+='<i data-i="'+i+'"></i>';d.innerHTML=h}
+ [].forEach.call(d.children,function(x,i){x.classList.toggle('on',i===idx)});v.querySelector('.sk-geser').style.display=n>1?'':'none'}
+function pasang(){if(!MQ.matches){var v=document.getElementById('skNav');if(v)v.style.display='none';return}
+ var b=tb();if(!b)return;var v=nav();v.style.display='';
+ if(!b.__sk){b.__sk=1;b.addEventListener('scroll',function(){if(Date.now()-mutAt<450)return;var i=Math.round(b.scrollLeft/lebar());if(i!==idx){idx=i;tulis()}},{passive:true})}
+ var n=baris().length;if(mauAkhir&&n>nLama){mauAkhir=false;nLama=n;setTimeout(function(){ke(n-1,true)},30);return}
+ nLama=n;if(Math.abs(b.scrollLeft-idx*lebar())>4)ke(idx,false);else tulis()}
+function jadwal(){clearTimeout(T);T=setTimeout(pasang,60)}
+document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('#addItem')){mauAkhir=true;jadwal()}},true);
+document.addEventListener('input',function(e){if(e.target.closest&&e.target.closest('td.c-nama'))tulis()},true);
+try{MQ.addEventListener('change',jadwal)}catch(e){MQ.addListener(jadwal)}
+addEventListener('resize',jadwal);
+new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var t=ms[i].target;if(t.closest&&t.closest('#skNav'))continue;mutAt=Date.now();jadwal();return}}).observe(document.documentElement,{childList:true,subtree:true});
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',jadwal);else jadwal();
 })();</script>
 </body>
