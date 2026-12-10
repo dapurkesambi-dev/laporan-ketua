@@ -24,6 +24,50 @@ atur();ikat(document);setInterval(function(){[].slice.call(document.querySelecto
 window.addEventListener('orientationchange',function(){setTimeout(function(){dasar();if(!kunci)tulis(3,true);},300);});})();</script>
 
 <title>Laporan Ketua Tim Dapur Kesambi</title>
+<style>/* TTD-BESAR: pratinjau tanda tangan di Identitas lebih besar */html body #ttdW{flex-wrap:wrap!important;align-items:center!important;gap:8px!important;padding:6px 0!important}html body #ttdW img{height:72px!important;min-height:72px!important;width:auto!important;max-width:min(180px,100%)!important;object-fit:contain!important;border-radius:8px!important}</style>
+<style>/* IDENTITAS-SELALU-TERBUKA (10 Des 2026): kartu Identitas tidak bisa dilipat/disembunyikan lagi */html body .idcard>h2{cursor:default!important}html body .idcard>h2::after{content:none!important;display:none!important}html body #idSum,html body .idsum{display:none!important}</style>
+<script>(function(){/* IDENTITAS-SELALU-TERBUKA */function buka(){[].slice.call(document.querySelectorAll('.idcard.tutup')).forEach(function(c){c.classList.remove('tutup');});}function mulai(){buka();new MutationObserver(buka).observe(document.body,{attributes:true,attributeFilter:['class'],subtree:true});}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mulai);else mulai();})();</script>
+<style>/* IDENTITAS-PADAT: kartu Identitas di HP lebih rapat */@media(max-width:900px){html body .card.idcard>h2,html body #skWrap .idcard>h2{padding:6px 10px!important;min-height:0!important;font-size:14.5px!important}html body .idtab th,html body .idtab td{min-height:30px!important;padding-top:0!important;padding-bottom:0!important}html body .idtab th,html body .idtab th label.f{font-size:12.5px!important;line-height:1.2!important}html body .card .idtab input:not([type=checkbox]):not([type=radio]):not([type=file]),html body .card .idtab select{min-height:30px!important;height:30px!important;padding-top:0!important;padding-bottom:0!important}html body #ttdW{padding:3px 0!important;gap:6px!important}html body #ttdW .btn,html body #ttdW button{min-height:30px!important;height:30px!important;padding:0 10px!important;font-size:13px!important}}@media(max-width:700px){html body .idtab tr{grid-template-columns:100px minmax(0,1fr)!important}html body .idtab th{padding:0 8px!important}}</style>
+<style>/* TOMBOL-PDF-DONGKER: tombol Masukkan PDF berwarna biru dongker */html body .tgbtn,html body #skWrap>div:nth-of-type(1)>div:nth-of-type(2)>label:nth-of-type(1){background:#1e2f6b!important;border-color:#1e2f6b!important;color:#fff!important}html body .tgbtn:hover,html body #skWrap>div:nth-of-type(1)>div:nth-of-type(2)>label:nth-of-type(1):hover{background:#16234f!important}</style>
+<style>/* BIRU-DONGKER (10 Des 2026): semua hijau di tema terang diganti biru dongker */
+html:root:not(.tema-gelap){--pri:#1e2f6b!important;--pri-h:#16234f!important;--pri-soft:#e6eaf6!important;--pri-line:#c3cbe6!important;--side:#e9edf7!important;--side-line:#cfd6ec!important;--ok:#1e2f6b!important;--ok-soft:#e6eaf6!important;--brand:#1e2f6b!important;--brand2:#1e2f6b!important;--brand-soft:#e6eaf6!important;--brand-deep:#16234f!important}
+html:root:not(.tema-gelap) body #bolaUnduh{background:#1e2f6b!important;box-shadow:0 6px 18px rgba(20,30,80,.3)!important}html:root:not(.tema-gelap) body #bolaUnduh:hover{background:#16234f!important}
+html:root:not(.tema-gelap) body .xbtn.pri{background:#dfe4f3!important;border-color:#b9c3e3!important;color:#1e2f6b!important}
+html:root:not(.tema-gelap) body .langkah .nb{background:#1e2f6b!important}
+html:root:not(.tema-gelap) body .porsikan .pkh{color:#1e2f6b!important}
+html:root:not(.tema-gelap) body #cekDuluDlg .cd-ya{background:#1e2f6b!important;border-color:#1e2f6b!important}
+html:root:not(.tema-gelap) body .fp-panah{background:#e6eaf6!important;color:#1e2f6b!important}html:root:not(.tema-gelap) body .fp-tunjuk{box-shadow:0 0 0 4px rgba(30,47,107,.35)!important}
+html:root:not(.tema-gelap) body .saran .sr-ok,html:root:not(.tema-gelap) body .srk .sr-ok{color:#1e2f6b!important}
+/* SOROT-DONGKER: sorotan transparan saat kolom disentuh/diketik ikut biru dongker */
+html:root:not(.tema-gelap){--fokus:#1e2f6b!important;--fokus-soft:rgba(30,47,107,.2)!important;--fokus-bg:#e6eaf6!important}
+html:root:not(.tema-gelap) body .idcard .idtab td input:focus{border-color:#1e2f6b!important;background:#e6eaf6!important}
+html:root:not(.tema-gelap) body :where(.sheet tr.row:hover td){background-color:rgba(30,47,107,.04)!important}
+/* KOSONG-DONGKER: penanda kolom belum diisi jadi biru dongker transparan */
+html:root:not(.tema-gelap){--empty:rgba(30,47,107,.08)!important}
+html:root:not(.tema-gelap) body .sheet td:has(:invalid) input:not(:focus),html:root:not(.tema-gelap) body .sheet td:has(:invalid) select:not(:focus),html:root:not(.tema-gelap) body .sheet td input:invalid:not(:focus),html:root:not(.tema-gelap) body .sheet td select:invalid:not(:focus),html:root:not(.tema-gelap) body .sheet td .wlr input:placeholder-shown:not(:focus){background-color:rgba(30,47,107,.08)!important}
+html:root:not(.tema-gelap) body .sheet td:has(:invalid){background-color:rgba(30,47,107,.08)!important}
+/* TOTAL-ABU (10 Des 2026): isian pilihan 'Atau total semua' berwarna abu-abu */
+html body .sheet td.f:has(input[data-k="total"]) input[data-k="total"]:not(:focus){background-color:#eef0f3!important;border-color:#d5d9df!important}
+html body .sheet td.f:has(input[data-k="total"])>.lbl{color:#6b7280!important}
+html.tema-gelap body .sheet td.f:has(input[data-k="total"]) input[data-k="total"]:not(:focus){background-color:#2a2a2a!important;border-color:#3a3a3a!important}
+html.tema-gelap body .sheet td.f:has(input[data-k="total"])>.lbl{color:#a3a3a3!important}
+</style>
+<script>(function(){/* KOSONG-DONGKER: tulisan 'ungu = belum diisi' di semua bagian jadi 'biru' */var j=0;function ganti(){j=0;var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;while((n=w.nextNode())){if(n.nodeValue.indexOf('ungu = belum diisi')>-1)n.nodeValue=n.nodeValue.replace(/ungu = belum diisi/g,'biru = belum diisi');}}function jadwal(){if(!j)j=requestAnimationFrame(ganti);}function mulai(){ganti();new MutationObserver(jadwal).observe(document.body,{childList:true,subtree:true,characterData:true});}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mulai);else mulai();})();</script>
+<style>/* WADAH-TANPA-ABU (10 Des 2026): kolom Jumlah wadah tetap polos, tanpa latar abu-abu */
+html body .sheet td:has(.wlb),html body .sheet td:has(.wlb):hover,html body .sheet tr.row td:has(.wlb){background-color:var(--field,#fff)!important}
+html body .sheet td .wlb .wlr input:not(:focus),html body .sheet td:has(.wlb) .wlr input:placeholder-shown:not(:focus){background-color:var(--field,#fff)!important}
+</style>
+<style>/* HAPUS-DI-NAMA (10 Des 2026): tombol hapus baris tepat di samping kolom nama, warna merah */
+html body .sheet td.c-nama .nama-hapus{display:flex;align-items:center;gap:6px}
+html body .sheet td.c-nama .nama-hapus>input{flex:1 1 auto;min-width:0}
+html body .sheet td.c-nama .sel-tbl.hapus-merah{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:4px;width:auto;min-width:34px;height:34px;padding:0 10px;border:1px solid #f3b5ae;border-radius:10px;background:var(--err-soft,#fef3f2);color:var(--err,#b42318);font-size:13px;font-weight:700;cursor:pointer}
+html body .sheet td.c-nama .sel-tbl.hapus-merah::after{content:"Hapus"}
+html body .sheet td.c-nama .sel-tbl.hapus-merah:hover{background:var(--err,#b42318);border-color:var(--err,#b42318);color:#fff}
+html.tema-gelap body .sheet td.c-nama .sel-tbl.hapus-merah{border-color:#6b3730}
+html body .sheet.pecah tr.row>td.c-nama{grid-column:1 / -1!important}
+html body .sheet.pecah tr.row>td.aksi{display:none!important}
+@media(max-width:700px){html body .sheet tr.row td.aksi{display:none!important}html body .sheet td.c-nama .sel-tbl.hapus-merah{height:40px}}
+</style>
 <style>/* BOLA-UNDUH: tombol Buat laporan mengambang */#bolaUnduh{position:fixed;right:18px;bottom:calc(22px + env(safe-area-inset-bottom,0px));z-index:2147482500;width:52px;height:52px;border-radius:50%;border:0;background:#2f8f6b;color:#fff;display:none;place-items:center;cursor:pointer;box-shadow:0 6px 18px rgba(20,60,45,.3)}#bolaUnduh.on{display:grid}#bolaUnduh:hover{background:#1d5b40}#bolaUnduh:disabled{opacity:.5;cursor:default}#bolaUnduh svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}html.tema-gelap #bolaUnduh{background:#d97757}html.tema-gelap #bolaUnduh:hover{background:#c6613f}@media(max-width:700px){#bolaUnduh{bottom:calc(84px + env(safe-area-inset-bottom,0px))}}/* TANPA-TOMBOL-BAWAH (10 Des 2026): Buat laporan cukup lewat bola unduh; tombol asli tetap ada tapi tak terlihat supaya bola tetap jalan */#bawahForm>button:first-of-type{position:absolute!important;width:1px!important;height:1px!important;min-height:0!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;clip-path:inset(50%)!important;border:0!important;white-space:nowrap!important}@media print{#bolaUnduh{display:none!important}}</style>
 <meta name="description" content="Laporan Tim Persiapan, Pengolahan dan Pemorsian — SPPG Dapur Kesambi">
 <meta name="theme-color" content="#e3f5ec">
@@ -1368,6 +1412,7 @@ window.FolderPusat.segarkan();})();</script>
   <label class="st-ck"><input type="checkbox" id="sterilCek"> HP sudah saya usap dengan alkohol</label>
   <div class="st-bt"><button type="button" class="btn" id="sterilBatal">Nanti dulu</button><button type="button" class="btn p" id="sterilOk" disabled>Lanjut</button></div>
 </dialog>
+<style>/* LEAD-KECIL (10 Des 2026): keterangan di bawah judul kartu isian lebih kecil */html body #frm p.lead#itemLead{font-size:12.5px!important;line-height:1.4!important}</style>
 <style>/* BAWAH-FORM: tombol Buat laporan di bawah halaman pengisian (tidak melayang) */
 #bawahForm{margin:18px 0 28px;display:flex;flex-direction:column;align-items:stretch;gap:6px}
 #bawahForm button{width:100%;min-height:48px;border:0;border-radius:14px;background:#2f8f6b;color:#fff;font:700 16px/1.2 inherit;font-family:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
@@ -1455,7 +1500,8 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 .ttdw{display:flex;align-items:center;gap:8px;flex-wrap:wrap;width:100%;padding:3px 0}
 .ttdw img{height:30px;max-width:120px;object-fit:contain;background:#fff;border:1px solid var(--line,#e7e1ee);border-radius:6px}
 .ttdw .tk{font-size:12.5px;color:var(--muted,#6b6585)}
-.ttdw button{border:1px solid #c9bcff;background:#f3eeff;color:#4b3b9a;border-radius:9px;padding:4px 10px;font:600 12.5px inherit;font-family:inherit;cursor:pointer}
+.ttdw button{border:0;background:#1e2f6b;color:#fff;border-radius:8px;padding:5px 10px;font:600 12.5px inherit;font-family:inherit;cursor:pointer}
+html body #ttdW button{min-height:28px!important;height:auto!important;padding:5px 10px!important;font-size:12.5px!important;font-weight:600!important;border-radius:8px!important;background:#1e2f6b!important;color:#fff!important;border:0!important}
 #ttdDlg{position:fixed;inset:0;z-index:2147483500;background:rgba(20,16,40,.6);display:flex;align-items:center;justify-content:center;padding:12px}
 #ttdDlg[hidden]{display:none}
 #ttdDlg .bx{background:#fff;color:#2f2a44;border-radius:16px;padding:14px;width:min(520px,100%);display:flex;flex-direction:column;gap:10px}
@@ -1463,31 +1509,32 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 #ttdDlg canvas{width:100%;height:190px;border:2px dashed #c9bcff;border-radius:12px;background:#fff;touch-action:none}
 #ttdDlg .ak{display:flex;gap:8px;flex-wrap:wrap}
 #ttdDlg .ak button,#ttdDlg .ak label{flex:1 1 auto;border:1px solid #d9cff7;background:#f6f3ff;color:#4b3b9a;border-radius:10px;padding:9px 12px;font:700 13.5px inherit;font-family:inherit;cursor:pointer;text-align:center}
-#ttdDlg .ak .ok{background:#2f8f6b;border-color:#2f8f6b;color:#fff}
+#ttdDlg .ak .ok{background:#1e2f6b;border-color:#1e2f6b;color:#fff}
 </style>
 <script>(function(){/* TTD-KETUA */
 function el(id){return document.getElementById(id);}
 function renderTtd(){var tb=document.querySelector('.idcard .idtab tbody');if(!tb)return;var r=el('ttdRow');
   if(!r){r=document.createElement('tr');r.id='ttdRow';r.innerHTML='<th><label class="f">Tanda tangan ketua tim</label></th><td><div class="ttdw" id="ttdW"></div></td>';tb.appendChild(r);}
   var ada=typeof S!=='undefined'&&S&&S.ttd;
-  el('ttdW').innerHTML=(ada?'<img alt="Tanda tangan" src="'+S.ttd+'"><button type="button" data-ttd="ubah">Ganti</button><button type="button" data-ttd="hapus">Hapus</button>':'<span class="tk">Belum ada tanda tangan</span><button type="button" data-ttd="ubah">✍ Tanda tangan / unggah</button>');}
+  el('ttdW').innerHTML=(ada?'<img alt="Tanda tangan" src="'+S.ttd+'"><button type="button" data-ttd="ubah">Ganti tanda tangan</button>':'<button type="button" data-ttd="ubah">Tanda tangan</button>');}
 window.renderTtd=renderTtd;
-var cv,ctx,coret=false,ada=false;
+var cv,ctx,coret=false,ada=false,dihapus=false;
+function kabar(t){try{toast(t);}catch(e){}}
 function dlg(){var d=el('ttdDlg');if(d)return d;d=document.createElement('div');d.id='ttdDlg';d.hidden=true;
-  d.innerHTML='<div class="bx"><b>Tanda tangan ketua tim</b><canvas id="ttdCv"></canvas><div class="tk" style="font-size:12.5px;color:#6b6585">Tanda tangan dengan jari di kotak, atau unggah foto tanda tangan di kertas putih.</div><div class="ak"><button type="button" id="ttdBersih">Bersihkan</button><label>📷 Unggah foto<input type="file" accept="image/*" id="ttdFile" hidden></label></div><div class="ak"><button type="button" id="ttdBatal">Batal</button><button type="button" class="ok" id="ttdSimpan">Simpan</button></div></div>';
+  d.innerHTML='<div class="bx"><b>Tanda tangan ketua tim</b><div class="tk" style="font-size:12.5px;color:#6b6585">Coret tanda tangan di kotak ini, atau unggah foto tanda tangan di kertas putih.</div><canvas id="ttdCv"></canvas><div class="ak"><label>📷 Unggah foto<input type="file" accept="image/*" id="ttdFile" hidden></label></div><div class="ak"><button type="button" id="ttdBersih">Hapus</button><button type="button" id="ttdBatal">Batal</button><button type="button" class="ok" id="ttdSimpan">Simpan</button></div></div>';
   document.body.appendChild(d);cv=el('ttdCv');
   function pos(e){var r=cv.getBoundingClientRect();return[(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height];}
   cv.addEventListener('pointerdown',function(e){coret=true;ada=true;cv.setPointerCapture(e.pointerId);var p=pos(e);ctx.beginPath();ctx.moveTo(p[0],p[1]);});
   cv.addEventListener('pointermove',function(e){if(!coret)return;var p=pos(e);ctx.lineTo(p[0],p[1]);ctx.stroke();});
   ['pointerup','pointercancel','pointerleave'].forEach(function(t){cv.addEventListener(t,function(){coret=false;});});
-  el('ttdBersih').onclick=bersih;el('ttdBatal').onclick=function(){d.hidden=true;};
+  el('ttdBersih').onclick=function(){bersih();dihapus=true;};el('ttdBatal').onclick=function(){d.hidden=true;};
   el('ttdFile').onchange=function(){var f=this.files[0];this.value='';if(!f)return;var img=new Image();img.onload=function(){bersih();var s=Math.min(cv.width/img.width,cv.height/img.height);var w=img.width*s,h=img.height*s;ctx.drawImage(img,(cv.width-w)/2,(cv.height-h)/2,w,h);ada=true;URL.revokeObjectURL(img.src);};img.src=URL.createObjectURL(f);};
-  el('ttdSimpan').onclick=function(){if(!ada){alert('Tanda tangan masih kosong.');return;}S.ttd=cv.toDataURL('image/png');try{simpanDraf();}catch(e){}d.hidden=true;renderTtd();};
+  el('ttdSimpan').onclick=function(){if(!ada){if(dihapus&&S.ttd){delete S.ttd;try{simpanDraf();}catch(e){}d.hidden=true;renderTtd();kabar('Tanda tangan dihapus');return;}kabar('Tanda tangan dulu');return;}S.ttd=cv.toDataURL('image/png');try{simpanDraf();}catch(e){}d.hidden=true;renderTtd();kabar('Tanda tangan tersimpan');};
   return d;}
 function bersih(){ctx.fillStyle='#fff';ctx.fillRect(0,0,cv.width,cv.height);ctx.strokeStyle='#1c2757';ctx.lineWidth=4;ctx.lineCap='round';ctx.lineJoin='round';ada=false;}
-function buka(){var d=dlg();d.hidden=false;var r=cv.getBoundingClientRect();cv.width=Math.round(r.width*2);cv.height=Math.round(r.height*2);ctx=cv.getContext('2d');bersih();}
+function buka(){var d=dlg();d.hidden=false;dihapus=false;var r=cv.getBoundingClientRect();cv.width=Math.round(r.width*2);cv.height=Math.round(r.height*2);ctx=cv.getContext('2d');bersih();}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-ttd]');if(!b)return;
-  if(b.dataset.ttd==='ubah')buka();else if(confirm('Hapus tanda tangan?')){delete S.ttd;try{simpanDraf();}catch(_){}renderTtd();}});
+  if(b.dataset.ttd==='ubah')buka();});
 function mulai(){renderTtd();if(typeof renderSemua==='function'){var asli=renderSemua;renderSemua=function(){var h=asli.apply(this,arguments);renderTtd();return h;};}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mulai);else mulai();})();</script>
 <div class="dock" id="dock"><div class="in"><button class="btn p" id="btnBuat" type="button">Buat Laporan</button></div></div>
@@ -2313,8 +2360,8 @@ function tabelHtml(T){
 
     }));
     return `<tr class="row" data-row="${i}"><td class="rn">${i+1}</td>
-      <td class="c-nama"><label class="lbl" for="items-${i}-nama">${T.item} ${i+1} <span class="ist" id="ist-${i}"></span></label><input type="text" id="items-${i}-nama" data-g="items" data-i="${i}" data-k="nama" value="${esc(r.nama)}" placeholder="Nama ${T.item.toLowerCase()}" required>${(() => { const fk = T.field.find(f => f.k === 'kategori'); if (!fk) return ''; const c = selHtml(fk, r.kategori||'', i); return `<div class="nama-kat">${c.lbl}${c.html}</div>`; })()}${TIMAKTIF !== 'persiapan' ? `<div class="sr-wrap sr-nama" id="srn-${i}"></div>` : ''}</td>
-      ${sel}<td class="aksi">${S.items.length>1?`<button type="button" class="sel-tbl" data-del="items" data-i="${i}" aria-label="Hapus baris ${i+1}" title="Hapus baris">🗑</button>`:''}</td></tr>
+      <td class="c-nama"><label class="lbl" for="items-${i}-nama">${T.item} ${i+1} <span class="ist" id="ist-${i}"></span></label><div class="nama-hapus"><input type="text" id="items-${i}-nama" data-g="items" data-i="${i}" data-k="nama" value="${esc(r.nama)}" placeholder="Nama ${T.item.toLowerCase()}" required><button type="button" class="sel-tbl hapus-merah" data-del="items" data-i="${i}" aria-label="Hapus baris ${i+1}" title="Hapus baris">🗑</button></div>${(() => { const fk = T.field.find(f => f.k === 'kategori'); if (!fk) return ''; const c = selHtml(fk, r.kategori||'', i); return `<div class="nama-kat">${c.lbl}${c.html}</div>`; })()}${TIMAKTIF !== 'persiapan' ? `<div class="sr-wrap sr-nama" id="srn-${i}"></div>` : ''}</td>
+      ${sel}<td class="aksi"></td></tr>
       <tr class="det"><td colspan="${nKol}">${TIMAKTIF !== 'persiapan' ? wadahLainHtml(r, i, 'wl-tabel') : ''}<div class="stats" id="st-${i}"></div></td></tr>`;
   }).join('');
   return `<table class="sheet data-sheet${adaGrup ? '' : ' tanpa-grup'}" style="min-width:${totalW}px;--nk:${nk}">${colg}<thead>${head}</thead><tbody>${body}</tbody></table>`;
@@ -2329,7 +2376,7 @@ function renderItems(){
   $('#addItem').textContent = T.tambah;
   $('#items').innerHTML = tabelHtml(T);
   cekPecah();
-  $('#itemCount').textContent = `${S.items.length} ${T.item.toLowerCase()} · ungu = belum diisi`;
+  $('#itemCount').textContent = `${S.items.length} ${T.item.toLowerCase()} · biru = belum diisi`;
   S.items.forEach((_,i)=>renderStat(i));
   renderRingkas();
 }
@@ -2597,8 +2644,10 @@ function renderPemExtra(){
       S.dadakan.map((d, j) => `<div class="ddt-r"><span class="ddt-no">${j+1}</span>
       <select class="c-sk" data-ddi="${j}" data-ddf="sekolah" aria-label="Sekolah / pos ke-${j+1}">${opsi(d)}</select>
       <span class="c-pm">${pmBox(d)}</span>
+      <span class="ddl"><b>Menu yang kurang</b><b>PM kurang</b></span>
       <input type="text" class="c-gt" list="ddMenuList" data-ddi="${j}" data-ddf="ganti" value="${esc(d.ganti||'')}" placeholder="Mis. AYAM GORENG" aria-label="Menu yang kurang" autocomplete="off">
       <input inputmode="numeric" class="c-po${lebih(d) ? ' invalid' : ''}" data-ddi="${j}" data-ddf="porsi" value="${esc(d.porsi||'')}" placeholder="PM" aria-label="Jumlah PM yang menunya kurang" autocomplete="off">
+      <span class="ddl"><b>Diganti dengan (dibeli)</b><b>Berat total</b></span>
       <input type="text" class="c-nm" data-ddi="${j}" data-ddf="nama" value="${esc(d.nama||'')}" placeholder="Mis. TELUR 200 BUTIR" aria-label="Menu yang dibeli ke-${j+1}" autocomplete="off">
       <span class="ddt-kg"><input inputmode="decimal" data-ddi="${j}" data-ddf="kg" value="${esc(d.kg||'')}" placeholder="0" aria-label="Berat total menu pengganti (kg)" autocomplete="off"><i>kg</i></span>
       ${del(j)}
@@ -2841,6 +2890,8 @@ $('#frm').addEventListener('click', e => {
   const d = e.target.closest('[data-del]');
   if (d){
     S[d.dataset.del].splice(+d.dataset.i, 1);
+    /* HAPUS-SELALU (11 Des 2026): baris terakhir pun bisa dihapus -> diganti baris kosong */
+    if (d.dataset.del==='items' && !S.items.length) S.items.push(TIM[TIMAKTIF].kosong());
     d.dataset.del==='items' ? renderItems() : renderRusak(); simpanDraf();
   }
 });
@@ -3590,8 +3641,9 @@ function isiDariTakarGizi(P){
   const isi={
     persiapan:(P.bahan||[]).filter(b=>b.nama).map(b=>({nama:b.nama, gk:g(b.kecil&&b.kecil.bersih_g), gb:g(b.besar&&b.besar.bersih_g)}))
       .concat(...MK.map(m=>(m.bahan||[]).filter(b=>b.nama).map(b=>({nama:b.nama+' ('+(MKL[m.jenis]||String(m.jenis||'').toUpperCase())+')', gk:g(b.kecil&&b.kecil.bersih_g), gb:g(b.besar&&b.besar.bersih_g), mk:m.jenis, pk:String(m.porsi.kecil||0), pb:String(m.porsi.besar||0)})))),
-    pengolahan:null,
-    pemorsian:null,
+    /* MENU-DARI-TG (10 Des 2026): sinkron antar tim hanya lewat PDF -> Pengolahan & Pemorsian diisi nama menu dari TakarGizi */
+    pengolahan:menuList.length?menuList.map(n=>({nama:n})):null,
+    pemorsian:menuList.length?menuList.map(n=>({nama:n})):null,
   };
   const mkRingkas=MK.map(m=>({jenis:m.jenis, label:MKL[m.jenis]||m.jenis, menu:m.menu||'', ket:m.keterangan||'', kecil:+m.porsi.kecil||0, besar:+m.porsi.besar||0,
     sekolah:(m.per_sekolah&&m.per_sekolah.pos||[]).map(p=>({nama:p.nama, kecil:+p.kecil||0, besar:+p.besar||0}))}));
@@ -4225,6 +4277,12 @@ html.hp-shell.hp-ketik iframe.ktFrame.on{height:calc(100% - var(--hpT,100px))!im
 #hpSheet .tm em{font-style:normal;font-size:11.5px;font-weight:700;border-radius:999px;padding:3px 9px;flex:none}
 #hpSheet .tm em.ok{background:#e3f7ee;color:#1d5b40}#hpSheet .tm em.sb{background:#fff4e0;color:#a15c07}#hpSheet .tm em.nol{background:#f1eef8;color:#6b6585}
 html.tema-gelap #hpTop{background:var(--side,#191919)}html.tema-gelap #hpSheet .tm.on{background:var(--card2,#202020)}
+</style>
+<style>/* HEADER-KACA-UNGU (11 Des 2026): bar atas HP ungu transparan ala iPhone, logo tidak melebihi tinggi header */
+html.hp-shell body div#hpTop#hpTop{background:rgba(75,59,154,.14)!important;-webkit-backdrop-filter:saturate(180%) blur(18px)!important;backdrop-filter:saturate(180%) blur(18px)!important;border-bottom:1px solid rgba(75,59,154,.18)!important;overflow:hidden!important}
+html.hp-shell.tema-gelap body div#hpTop#hpTop{background:rgba(75,59,154,.32)!important;border-bottom-color:rgba(160,140,255,.22)!important}
+html body div#hpTop#hpTop .r1{align-items:center!important}
+html body div#hpTop#hpTop img#hpLogo{width:24px!important;height:24px!important;max-height:100%!important;flex:none!important;align-self:center!important;margin:0!important}
 </style>
 <div id="hpTop" class="tanpa-pg"><div class="r1"><img id="hpLogo" alt=""><div class="tt"><b>Laporan Ketua Tim</b><small id="hpTim">Tim Persiapan</small></div><button type="button" class="gt" id="hpGanti">Ganti tim ▾</button></div><div class="pg" id="hpPg"></div><div class="pl"><span id="hpKet"></span><span id="hpKanan"></span></div></div>
 <button type="button" id="hpNext"><span id="hpNextT">Berikutnya →</span></button>
@@ -5105,6 +5163,266 @@ html.hp-shell #atSheet{z-index:2147483600!important}
  html.hp-shell #hpTop .tt small{color:#4b3b9a!important}
  html.hp-shell #hpTop #hpGanti{border-color:#d9cff7!important;color:#4b3b9a!important;background:#faf8ff!important}
 }
+</style>
+<style>/* HEADER-PADAT (10 Des 2026): header dipadatkan +/- setengah */
+@media (max-width:899px){
+ html.hp-shell #hpTop{padding:calc(3px + env(safe-area-inset-top)) 10px 0!important}
+ html.hp-shell #hpTop #hpLogo{width:20px!important;height:20px!important}
+ html.hp-shell #hpTop .tt b{font-size:12px!important}
+ html.hp-shell #hpTop .tt small{font-size:14px!important}
+ html.hp-shell #hpTop #hpGanti{height:26px!important;min-height:26px!important;font-size:12px!important;padding:0 10px!important}
+ html body #skNav.sk-nav{grid-template-columns:28px minmax(0,1fr) 28px!important;column-gap:6px!important;row-gap:3px!important;padding:3px 10px 4px!important}
+ html.hp-shell #hpTop>#skNav{margin-top:3px!important}
+ html body #skNav>button{width:28px!important;height:28px!important;min-height:28px!important;font-size:15px!important}
+ html body #skNav .sk-info>b{font-size:13px!important;line-height:28px}
+ html body #skNav .sk-info>b::after{content:'  ⇆';font-weight:400;color:#8a82ad}
+ html body #skNav .sk-geser{display:none!important}
+ html body #skNav .sk-dots{padding:1px 0 2px!important}
+ html body #skNav .sk-chip{min-height:26px!important;height:26px!important;font-size:12px!important;padding:0 8px!important}
+}
+</style>
+<style>/* NAMA-TIM-BAWAH (10 Des 2026): nama tim di bawah judul, huruf lebih kecil */
+@media (max-width:899px){
+ html.hp-shell #hpTop .tt{display:block!important;line-height:1.1}
+ html.hp-shell #hpTop .tt b{display:block!important;font-size:13px!important;font-weight:700!important;color:var(--ink,#2f2a44)!important}
+ html.hp-shell #hpTop .tt b::after{content:none!important}
+ html.hp-shell #hpTop .tt small{display:block!important;font-size:11px!important;font-weight:700!important;margin-top:1px}
+}
+</style>
+<style>/* WARNA-WADAH (10 Des 2026): Jumlah wadah = putih seperti kolom sebelahnya; kotak "Atau total" = abu-abu (bukan kuning) */
+html body table.sheet td.f:has(>* input[data-k="jml"]),html body table.sheet td.f:has(input[data-k="jml"]):not(#z){background:#fff!important;box-shadow:none!important}
+html body table.sheet td.f:not(#z) input[data-k="jml"]{background:#fff!important;border-color:rgb(203,213,225)!important}
+html body table.sheet td.f:has(input[data-k="total"]):not(#z){background:#eef0f3!important;border-left-color:#9aa3b2!important;box-shadow:inset 3px 0 0 #9aa3b2!important}
+html body table.sheet td.f:not(#z) input[data-k="total"]{background:#f8f9fb!important;border-color:#cfd5de!important;color:#334155!important}
+html body table.sheet td.f:has(input[data-k="total"]):not(#z) :is(.lbl,label,small,b,em,span):not(button *){color:#5b6475!important}
+html.tema-gelap body table.sheet td.f:has(input[data-k="jml"]):not(#z),html.tema-gelap body table.sheet td.f:not(#z) input[data-k="jml"]{background:var(--card,#252525)!important}
+html.tema-gelap body table.sheet td.f:has(input[data-k="total"]):not(#z){background:#2a2d33!important}html.tema-gelap body table.sheet td.f:not(#z) input[data-k="total"]{background:#202226!important;color:#e5e7eb!important}
+</style>
+<style>/* PLUS-MERAH (10 Des 2026): tombol + tambah kartu merah menyala */
+html body #skNav .sk-chip.sk-tambah,html.tema-gelap body #skNav .sk-chip.sk-tambah{background:#ef1c1c!important;border:1px solid #ef1c1c!important;color:#fff!important;font-style:normal!important;box-shadow:0 2px 8px rgba(239,28,28,.35)}
+html body #skNav .sk-chip.sk-tambah:active{background:#c81414!important;border-color:#c81414!important}
+</style>
+<style>/* LOGO-BESAR (10 Des 2026): logo di header HP lebih besar */
+@media (max-width:899px){html.hp-shell #hpTop #hpLogo{width:32px!important;height:32px!important;flex:none}}
+</style>
+<style>/* REFERENSI-BGN (10 Des 2026): tombol Pengaturan dihapus; lembar hanya berisi Referensi, dibuka lewat logo BGN di header */
+html.hp-shell #atFab{display:none!important}
+html.hp-shell #hpTop #hpLogo{cursor:pointer;border-radius:50%;box-shadow:0 0 0 2px rgba(30,47,107,.15)}
+html.hp-shell #hpTop #hpLogo:active{transform:scale(.94)}
+#atSheet .hd b{font-size:0!important}#atSheet .hd b::before{content:'📚 Referensi';font-size:17px}
+#atSheet h4,#atSheet #atProg,#atSheet #atMenu,#atSheet #atMode,#atSheet #ringkas{display:none!important}
+#atSheet .at-olah-w{display:block!important}
+#atSheet .at-olah #rasioBox{border:0!important;padding:0!important;margin:0!important}
+#atSheet .at-olah #rasioBox>summary{font-size:15px}
+#atSheet .at-kosong{display:none;padding:14px 4px;color:var(--muted,#64748b);font-size:14px;text-align:center}
+#atSheet .at-olah:not(:has(#rasioBox:not(.hide)))+.at-kosong,#atSheet .at-olah-w:not(:has(#rasioBox:not(.hide))) .at-kosong{display:block}
+#atSheet .at-olah:not(:has(#rasioBox:not(.hide))){display:none}
+</style>
+<script>(function(){/* REFERENSI-BGN */
+function pasang(){var w=document.querySelector('#atSheet .at-olah-w');if(w&&!w.querySelector('.at-kosong')){var k=document.createElement('div');k.className='at-kosong';k.textContent='Belum ada referensi untuk tim ini. Referensi rasio matang ada di Tim Pengolahan.';w.appendChild(k)}}
+document.addEventListener('click',function(e){var l=e.target.closest&&e.target.closest('#hpTop #hpLogo');if(!l||!document.documentElement.classList.contains('hp-shell'))return;e.preventDefault();pasang();
+ var f=document.getElementById('atFab');if(f)f.click();setTimeout(function(){var d=document.getElementById('rasioBox');if(d&&!d.classList.contains('hide'))d.open=true},50)},true);
+setTimeout(pasang,800);})();</script>
+<style>/* REFERENSI-RAPI (10 Des 2026): referensi rasio matang lebih jelas, tabel bergaris */
+#rasioBox{font-size:14px;line-height:1.5}
+#atSheet #rasioBox>summary{list-style:none;pointer-events:none;font-size:16px!important;font-weight:800;color:#1e2f6b;margin:0 0 8px;padding:0}
+#atSheet #rasioBox>summary::-webkit-details-marker{display:none}
+#atSheet #rasioBox>summary::before{content:none!important}
+#rasioBox .hint{background:#f2f4fa;border:1px solid #dfe4f1;border-left:4px solid #1e2f6b;border-radius:10px;padding:10px 12px!important;margin:8px 0!important;color:#334155!important;font-size:13.5px!important;line-height:1.55}
+#rasioBox .hint b{color:#1e2f6b}
+#rasioBox #yfTol{width:52px!important;height:28px!important;border:1px solid #c3cbe0;border-radius:6px;font-weight:700;margin:0 2px}
+#rasioList>div:first-child{background:none;padding:0;margin:4px 0 10px!important;gap:6px!important}
+#rasioList>div:first-child small{font-size:12px;line-height:1.45;color:#64748b!important}
+#rasioList #acuanMuat{background:#1e2f6b!important;color:#fff!important;border-radius:999px!important;padding:7px 14px!important;font-weight:700;font-size:13px}
+#rasioList .rs-row{display:grid!important;grid-template-columns:minmax(0,1fr) 78px 64px!important;gap:0!important;align-items:stretch!important;margin:0!important;padding:0!important;border:1px solid #d5dbea;border-top:0;background:#fff}
+#rasioList .rs-row>*{padding:7px 9px!important;display:flex;flex-direction:column;justify-content:center;min-width:0}
+#rasioList .rs-row>*+*{align-items:flex-end;text-align:right}
+#rasioList .rs-row{background-image:linear-gradient(#d5dbea,#d5dbea),linear-gradient(#d5dbea,#d5dbea)!important;background-size:1px 100%!important;background-position:calc(100% - 142px) 0,calc(100% - 64px) 0!important;background-repeat:no-repeat!important}
+#rasioList .rs-row:nth-of-type(odd):has(input){background:#f7f8fc}
+#rasioList .rs-row:not(:has(input)){background:#1e2f6b!important;color:#fff!important;border-color:#1e2f6b;border-radius:10px 10px 0 0;font-size:12.5px;text-transform:uppercase;letter-spacing:.03em;margin-top:12px!important;position:sticky;top:-10px;z-index:2}
+#rasioList .rs-row:not(:has(input))>*{color:#fff!important}
+#rasioList .rs-row:not(:has(input)){background-image:linear-gradient(rgba(255,255,255,.25),rgba(255,255,255,.25)),linear-gradient(rgba(255,255,255,.25),rgba(255,255,255,.25))!important}
+#rasioList .rs-row:not(:has(input))>span:last-child,#rasioList .rs-row:not(:has(input))>span{color:#fff!important}
+#rasioList .rs-row:last-child{border-radius:0 0 10px 10px}
+#rasioList .rs-row>span:first-child{font-weight:700;color:#1e293b;font-size:13.5px;align-items:flex-start;text-align:left}
+#rasioList .rs-row small{display:block;font-weight:400;color:#64748b;font-size:11.5px;line-height:1.35;margin-top:2px}
+#rasioList .rs-row>input{align-self:center;justify-self:stretch;margin:6px 8px!important;width:calc(100% - 16px)!important;}
+#rasioList .rs-row input{height:32px!important;min-height:32px!important;text-align:right;font-weight:700;font-size:14px!important;border:1px solid #c3cbe0!important;border-radius:6px!important;background:#fff!important;padding:0 6px!important}
+#rasioList .rs-row input:focus{border-color:#1e2f6b!important;box-shadow:0 0 0 2px rgba(30,47,107,.15)!important}
+#rasioList .rs-row>span:last-child{font-weight:600;color:#475569!important}
+#rasioBox #rasioReset{display:block;margin:12px auto 0!important;color:#1e2f6b!important}
+html.tema-gelap #rasioList .rs-row{background:#232323;border-color:#3a3a3a}html.tema-gelap #rasioList .rs-row:nth-of-type(odd):has(input){background:#1c1c1c}html.tema-gelap #rasioBox .hint{background:#22252c;border-color:#333;color:#e5e7eb!important}html.tema-gelap #rasioList .rs-row>span:first-child{color:#f1f5f9}
+</style>
+<style>/* HEADER-RAPAT (10 Des 2026): jarak di header HP dipadatkan lagi */
+@media (max-width:899px){
+ html.hp-shell #hpTop{padding:calc(2px + env(safe-area-inset-top)) 8px 0!important}
+ html.hp-shell #hpTop .r1{gap:6px!important}
+ html.hp-shell #hpTop .tt{line-height:1.05!important}
+ html.hp-shell #hpTop .tt small{margin-top:0!important}
+ html body #skNav.sk-nav{row-gap:1px!important;column-gap:4px!important;padding:1px 8px 2px!important}
+ html.hp-shell #hpTop>#skNav{margin-top:2px!important;margin-left:-8px!important;margin-right:-8px!important}
+ html body #skNav .sk-info>b{line-height:26px!important}
+ html body #skNav>button{width:26px!important;height:26px!important;min-height:26px!important}
+ html body #skNav .sk-dots{padding:0 0 1px!important}
+}
+</style>
+<style>/* LIHAT-DULU (10 Des 2026): bagian terkunci bisa dilihat jelas tanpa diisi */
+html.fp-lihat .fp-terkunci{opacity:1!important;filter:none!important}
+.fp-lihatbtn{display:inline-flex;align-items:center;gap:6px;margin:-4px 0 10px;height:28px;padding:0 12px;border-radius:999px;border:1.5px solid #c3cbe0;background:#f2f4fa;color:#1e2f6b;font-weight:700;font-size:12.5px;cursor:pointer;font-family:inherit}
+html.fp-lihat .fp-lihatbtn{background:#1e2f6b;color:#fff;border-color:#1e2f6b}
+</style>
+<script>(function(){/* LIHAT-DULU */
+var K='fp-lihat',root=document.documentElement;try{if(sessionStorage.getItem(K)==='1')root.classList.add('fp-lihat')}catch(e){}
+function teks(){return root.classList.contains('fp-lihat')?'🙈 Sembunyikan lagi':'👁 Lihat dulu isi bagian lain'}
+function pasang(){var ps=document.querySelectorAll('.fp-pesan');var b=document.querySelector('.fp-lihatbtn');
+ if(!ps.length||!document.querySelector('.fp-terkunci')){if(b)b.remove();return}
+ var p=ps[0];if(!b){b=document.createElement('button');b.type='button';b.className='fp-lihatbtn'}
+ if(b.previousElementSibling!==p)p.insertAdjacentElement('afterend',b);var t=teks();if(b.textContent!==t)b.textContent=t}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.fp-lihatbtn');if(!b)return;e.preventDefault();var on=root.classList.toggle('fp-lihat');try{sessionStorage.setItem(K,on?'1':'0')}catch(x){}pasang()},true);
+var T=0;new MutationObserver(function(){clearTimeout(T);T=setTimeout(pasang,120)}).observe(document.documentElement,{childList:true,subtree:true});
+setTimeout(pasang,500);})();</script>
+<script>(function(){/* TANPA-PERINGATAN-TANGGAL: peringatan tanggal hanya untuk Driver */function bersih(){document.querySelectorAll('.tgl-bukan').forEach(function(i){i.classList.remove('tgl-bukan')});document.querySelectorAll('.tgl-bukan-ket').forEach(function(k){k.remove()})}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bersih);else bersih();})();</script>
+<style id="skTgCss"></style>
+<script>(function(){/* SELARAS-KEBUTUHAN (10 Des 2026): tabel Kebutuhan per sekolah ikut kapsul bahan yang dibuka (HP) */
+var MQ=matchMedia('(max-width:899px)'),css=document.getElementById('skTgCss'),lama='';
+function norm(t){return String(t||'').replace(/^\s*\d+\.\s*/,'').replace(/\s+/g,' ').trim().toUpperCase()}
+function jalan(){var t='';if(MQ.matches){var on=document.querySelector('#skNav .sk-chip.on');var tb=document.querySelector('#tgSekCard table.tgsek');
+ if(on&&tb&&on.dataset.i!=='0'){var nm=norm(on.textContent);var th=[].slice.call(tb.querySelectorAll('thead th'));var k=-1;
+  th.forEach(function(h,i){if(i<3)return;var n=norm((h.firstChild&&h.firstChild.nodeType===3?h.firstChild.textContent:h.textContent));if(k<0&&n&&(n===nm||nm.indexOf(n)===0||n.indexOf(nm)===0))k=i});
+  if(k>=3)t='#tgSekCard table.tgsek{min-width:0!important;width:100%!important;table-layout:auto!important}#tgSekCard table.tgsek tr>*:first-child{min-width:0!important;max-width:130px!important;width:auto!important;white-space:normal!important}#tgSekCard table.tgsek tr>*:nth-child(n+4):not(:nth-child('+(k+1)+')){display:none!important}#tgSekCard table.tgsek tr>*:nth-child('+(k+1)+'){background:#eef1fa!important}#tgSekCard table.tgsek thead tr>*:nth-child('+(k+1)+'){background:#1e2f6b!important;color:#fff!important}#tgSekCard table.tgsek thead tr>*:nth-child('+(k+1)+') small{color:#dfe4f1!important}';}}
+ if(t!==lama){lama=t;css.textContent=t}}
+var T=0;new MutationObserver(function(){clearTimeout(T);T=setTimeout(jalan,60)}).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
+try{MQ.addEventListener('change',jalan)}catch(e){}jalan();})();</script>
+<style>/* NARASI-DI-JUDUL (10 Des 2026): penjelasan tersembunyi, muncul bila judul kartu ditekan */ html body #frm .card:not(.narasi-buka)>:is(p.lead,html body .lead),html body #frm .card:not(.narasi-buka)>.hint:not([id]),html body #frm .card:not(.narasi-buka)>p.hint:not([id]){display:none!important}
+.ada-narasi>:is(h2,.sec-h,.sheet-bar){cursor:pointer}
+.ada-narasi>h2::after,.ada-narasi>.sheet-bar h2::after{content:"ⓘ";display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;margin-left:6px;border-radius:50%;background:#e8ecf7;color:#1e2f6b;font-size:11px;font-weight:700;vertical-align:middle;flex:none}
+.narasi-buka>h2::after{background:#1e2f6b;color:#fff}
+</style>
+<script>(function(){/* NARASI-DI-JUDUL */
+var SEL='#frm .card>:is(p.lead,.lead),#frm .card>.hint:not([id]),#frm .card>p.hint:not([id])';
+function tandai(){document.querySelectorAll(SEL).forEach(function(e){var c=e.closest(".card,.idcard");if(c&&!c.classList.contains("ada-narasi"))c.classList.add("ada-narasi")})}
+document.addEventListener("click",function(e){var h=e.target.closest&&e.target.closest(".ada-narasi>h2,.ada-narasi>.sheet-bar");if(!h||e.target.closest("input,button,select,label,a,textarea"))return;h.parentElement.classList.toggle("narasi-buka")});
+var T=0;new MutationObserver(function(){clearTimeout(T);T=setTimeout(tandai,150)}).observe(document.documentElement,{childList:true,subtree:true});setTimeout(tandai,600)})();</script>
+
+<style>/* NARASI-LANGKAH (11 Des 2026): keterangan di judul langkah disembunyikan, muncul bila judul ditekan */
+html body .gh:not(.buka)>span>small{display:none!important}
+html body .gh{cursor:pointer}
+html body .gh>span>b::after{content:"ⓘ";display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;margin-left:6px;border-radius:50%;background:#e8ecf7;color:#1e2f6b;font-size:10px;font-weight:700;vertical-align:middle}
+html body .gh.buka>span>b::after{background:#1e2f6b;color:#fff}
+</style>
+<script>document.addEventListener('click',function(e){var g=e.target.closest&&e.target.closest('.gh');if(!g||!g.querySelector('small'))return;g.classList.toggle('buka')});</script>
+<style>/* NARASI-TGBAR */ html body .tgbar:not(.buka)>small{display:none!important}.fp-info{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;margin-left:6px;border-radius:50%;border:0;background:#e8ecf7;color:#1e2f6b;font-size:12px;font-weight:700;cursor:pointer;vertical-align:middle;padding:0}.buka>.fp-info{background:#1e2f6b;color:#fff}</style>
+<script>(function(){function pasang(){document.querySelectorAll('.tgbar').forEach(function(t){if(t.querySelector('small')&&!t.querySelector('.fp-info')){var b=document.createElement('button');b.type='button';b.className='fp-info';b.textContent='ⓘ';b.title='Penjelasan';t.insertBefore(b,t.querySelector('small'))}})}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.tgbar>.fp-info');if(b)b.parentElement.classList.toggle('buka')});
+var T=0;new MutationObserver(function(){clearTimeout(T);T=setTimeout(pasang,150)}).observe(document.documentElement,{childList:true,subtree:true});setTimeout(pasang,500)})();</script>
+<style>/* CARI-PUTIH */ html body #tgSekCari:not(#z){background:#fff!important;color:#1e293b!important;border:1px solid #d9cff7!important;border-radius:12px!important;color-scheme:light;-webkit-appearance:none;appearance:none}html body #tgSekCari::placeholder{color:#94a3b8!important;font-style:normal}html.tema-gelap body #tgSekCari:not(#z){background:#252525!important;color:#f1f5f9!important}</style>
+<script>(function(){/* TINGGI-IKUT-KARTU (11 Des 2026): bingkai geser setinggi kartu yang sedang tampil, tanpa ruang kosong */
+var MQ=matchMedia('(max-width:899px)'),ro=null,pasangKe=null;
+function atur(){var w=document.getElementById('skWrap');if(!w)return;if(!MQ.matches){w.style.height='';return}
+ var k=w.children,lb=(k[1]&&k[0])?(k[1].offsetLeft-k[0].offsetLeft)||w.clientWidth:w.clientWidth,i=Math.round(w.scrollLeft/lb),c=k[i]||k[0];if(!c)return;
+ var h=c.offsetHeight+'px';if(w.style.height!==h)w.style.height=h;
+ if(pasangKe!==w){pasangKe=w;w.addEventListener('scroll',function(){requestAnimationFrame(atur)},{passive:true});if(ro)ro.disconnect();ro=new ResizeObserver(function(){requestAnimationFrame(atur)});[].forEach.call(k,function(x){ro.observe(x)})}}
+var T=0;new MutationObserver(function(){clearTimeout(T);T=setTimeout(atur,80)}).observe(document.documentElement,{childList:true,subtree:true});
+addEventListener('resize',atur);setInterval(atur,1000);setTimeout(atur,500);})();</script>
+<style>@media (max-width:899px){#skWrap{align-items:start!important;overflow-y:hidden!important;transition:height .2s ease}}</style>
+<style>/* TANPA-LIHAT-DULU (11 Des 2026) */ .fp-lihatbtn{display:none!important}html.fp-lihat .fp-terkunci{opacity:.35!important;filter:grayscale(.5)!important}</style>
+<script>try{sessionStorage.removeItem("fp-lihat")}catch(e){}document.documentElement.classList.remove("fp-lihat");</script>
+<style>/* TANPA-PANAH */ #fpPanah,.fp-panah{display:none!important}</style>
+<style>/* IKON-INFO-RAPI (11 Des 2026): ikon i bulat kecil yang rapi */
+html body .fp-info:not(#z):not(#y){width:20px!important;height:20px!important;min-width:20px!important;min-height:20px!important;max-height:20px!important;padding:0!important;border-radius:50%!important;border:1.5px solid #1e2f6b!important;background:#fff!important;color:#1e2f6b!important;font:italic 700 12px/1 Georgia,'Times New Roman',serif!important;display:inline-flex!important;align-items:center;justify-content:center;flex:none!important;box-shadow:none!important;align-self:center}
+html body .buka>.fp-info:not(#z):not(#y){background:#1e2f6b!important;color:#fff!important}
+html body .ada-narasi>h2::after,html body .gh>span>b::after{content:"i"!important;width:16px!important;height:16px!important;border-radius:50%!important;border:1.5px solid #1e2f6b!important;background:#fff!important;color:#1e2f6b!important;font:italic 700 11px/1 Georgia,'Times New Roman',serif!important;box-sizing:border-box}
+html body .narasi-buka>h2::after,html body .gh.buka>span>b::after{background:#1e2f6b!important;color:#fff!important}
+</style>
+<script>(function(){function t(){document.querySelectorAll('.fp-info').forEach(function(b){if(b.textContent!=='i')b.textContent='i'})}var T=0;new MutationObserver(function(){clearTimeout(T);T=setTimeout(t,100)}).observe(document.documentElement,{childList:true,subtree:true});setTimeout(t,600)})();</script>
+<style>/* TANPA-PESAN-KUNCI */ .fp-pesan{display:none!important}</style>
+<style>/* HURUF-KECIL-PRODUKSI (11 Des 2026): huruf & tata letak ringkas seperti Kebersihan/Driver */
+@media (max-width:899px){
+ html body #frm :is(h1,h2,h3,h4,p,span,b,strong,em,small,label,div,td,th,li,a,button,input,select,textarea,summary):not(#skNav *):not(#bolaUnduh):not(#bolaUnduh *):not(.fp-info):not(.sk-chip){font-size:12px!important;line-height:1.4}
+ html body #frm :is(h2,h3):not(#skNav *){font-weight:700!important}
+ html body #frm :is(input:not([type=checkbox]):not([type=radio]):not([type=file]),select):not(#z):not(#y){height:28px!important;min-height:28px!important;padding:0 10px!important;font-size:12px!important;border-radius:10px!important}
+ html body #frm textarea:not(#z){min-height:56px!important;font-size:12px!important}
+ html body #frm label.f,html body #frm .lbl,html body #frm .idcard label{font-size:12px!important;font-weight:700!important;color:#4b3b9a!important;margin:8px 0 3px!important}
+ html body #frm .card>h2:not(#z){padding:6px 10px!important;min-height:0!important}
+ html body #frm .field{margin-bottom:0!important}
+ html body #frm :is(button,.btn,label.tgbtn):not(.sel-tbl):not(.fp-info):not(#skNav *):not(#z){min-height:28px!important}
+ html body #frm .idcard .ttd-btn,html body #frm .idcard button:not(.fp-info){background:#1e2f6b;color:#fff;border:0;border-radius:8px;padding:0 12px;height:28px;font-weight:700}
+ html body #frm label.tgbtn:not(#z):not(#y),html body #frm label.tgbtn *{color:#fff!important;margin:0!important;height:28px!important;display:inline-flex!important;align-items:center}
+ html body #frm .idcard :is(.field,.fld,.row,.grid2)>*{margin-top:0!important}
+ html body #frm .idcard .field:not(#z),html body #frm .idcard .fld:not(#z){margin:0 0 2px!important;padding:0!important;gap:0!important}
+ html body #frm table.idtab:not(#z) :is(th,td){padding-top:0!important;padding-bottom:2px!important;min-height:0!important;height:auto!important;border:0!important}
+ html body #frm table.idtab:not(#z) th{padding-top:8px!important}
+ html body #frm table.idtab:not(#z) th label{margin:0!important}
+ html body #frm .sel-tbl.hapus-merah:not(#z){height:28px!important;min-height:28px!important;padding:0 8px!important;font-size:12px!important}
+ html body #frm .foto-add:not(#z){min-height:28px!important;height:28px!important;padding:0 10px!important;font-size:12px!important}
+}
+</style>
+<style>/* TOMBOL-PDF-RAPI (11 Des 2026): tombol Masukkan PDF kecil & bersih */
+html body label.tgbtn:not(#z):not(#y):not(#w){display:inline-flex!important;align-items:center;gap:6px;height:26px!important;min-height:26px!important;padding:0 11px 0 9px!important;border-radius:999px!important;border:1px solid #c3cbe0!important;background:#eef1fa!important;color:#1e2f6b!important;font-size:12px!important;font-weight:700!important;box-shadow:none!important;cursor:pointer;margin:6px 0!important;line-height:1!important}
+html body label.tgbtn:not(#z):not(#y):not(#w) *{color:#1e2f6b!important;font-size:12px!important}
+html body label.tgbtn svg{width:14px;height:14px;flex:none;stroke:#1e2f6b;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+html body label.tgbtn.fp-tunjuk:not(#z){animation:pdfDenyut 1.6s ease-in-out infinite!important;box-shadow:0 0 0 0 rgba(30,47,107,.35)!important}
+@keyframes pdfDenyut{0%{box-shadow:0 0 0 0 rgba(30,47,107,.35)}70%{box-shadow:0 0 0 6px rgba(30,47,107,0)}100%{box-shadow:0 0 0 0 rgba(30,47,107,0)}}
+html body label.tgbtn:hover{background:#1e2f6b!important;color:#fff!important}html body label.tgbtn:hover *{color:#fff!important}html body label.tgbtn:hover svg{stroke:#fff}
+</style>
+<script>(function(){var IK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 18v-6M9.5 14.5 12 12l2.5 2.5"/></svg>';
+function rapi(){document.querySelectorAll('label.tgbtn').forEach(function(l){if(l.querySelector('svg'))return;for(var n=l.firstChild;n;n=n.nextSibling){if(n.nodeType===3&&n.textContent.trim()){n.textContent=n.textContent.replace(/^\s*[\u{1F300}-\u{1FAFF}\u2600-\u27BF]\uFE0F?\s*/u,'');break}}l.insertAdjacentHTML('afterbegin',IK)})}
+var T=0;new MutationObserver(function(){clearTimeout(T);T=setTimeout(rapi,100)}).observe(document.documentElement,{childList:true,subtree:true});setTimeout(rapi,400)})();</script>
+<style>/* BOLA-SEMBUNYI-SAAT-DIALOG (11 Des 2026) */ body:has(.ovl:not(.hide)) #bolaUnduh,body:has(dialog[open]) #bolaUnduh,body:has(.modal.on) #bolaUnduh,body:has(.modal.open) #bolaUnduh,body:has(#fgMenu:not([hidden])) #bolaUnduh,body:has(#kbFgMenu:not([hidden])) #bolaUnduh,body:has(#fgLihat:not([hidden])) #bolaUnduh{display:none!important}</style>
+<style>/* KACA-PILIH-TIM (11 Des 2026): jendela Pilih tim mengambang, bening seperti iPhone */
+html body #hpSheet:not(#z){background:rgba(15,23,42,.18)!important;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);align-items:flex-end;justify-content:center;padding:0 10px calc(10px + env(safe-area-inset-bottom))}
+html body #hpSheet:not(#z) .sh{width:min(480px,100%)!important;max-height:78%!important;border-radius:26px!important;padding:8px 12px 14px!important;background:rgba(255,255,255,.58)!important;-webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%);border:1px solid rgba(255,255,255,.7);box-shadow:0 18px 50px rgba(15,23,42,.28),inset 0 1px 0 rgba(255,255,255,.8);animation:kacaMasuk .28s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes kacaMasuk{from{transform:translateY(24px) scale(.97);opacity:0}to{transform:none;opacity:1}}
+html body #hpSheet:not(#z) .grab{background:rgba(30,47,107,.25)!important}
+html body #hpSheet:not(#z) b.t{color:#1e2f6b!important;font-size:15px!important}
+html body #hpSheet:not(#z) .tm{background:rgba(255,255,255,.5)!important;border:1px solid rgba(255,255,255,.75)!important;box-shadow:0 1px 2px rgba(15,23,42,.05);padding:9px 11px!important;border-radius:16px!important;margin-bottom:6px!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+html body #hpSheet:not(#z) .tm.on{background:rgba(255,255,255,.88)!important;border:1.5px solid #1e2f6b!important}
+html body #hpSheet:not(#z) .tm i{background:rgba(255,255,255,.7)!important;width:34px!important;height:34px!important}
+html body #hpSheet:not(#z) .tm div b{font-size:14px!important;color:#1e293b}
+html body #hpSheet:not(#z) .tm div small{font-size:11.5px!important;color:#475569!important}
+html body #hpSheet:not(#z) :is(button,a):not(.tm){background:rgba(255,255,255,.55)!important;border:1px solid rgba(255,255,255,.8)!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+html body #hpSheet:not(#z) hr{border-color:rgba(30,47,107,.12)!important}
+html.tema-gelap body #hpSheet:not(#z) .sh{background:rgba(30,30,30,.6)!important;border-color:rgba(255,255,255,.12)}
+html.tema-gelap body #hpSheet:not(#z) .tm{background:rgba(255,255,255,.08)!important;border-color:rgba(255,255,255,.12)!important}
+</style>
+<style>body:has(#hpSheet.on) #bolaUnduh{display:none!important}</style>
+<style>/* TANPA-RIWAYAT (11 Des 2026): tanpa riwayat/penyimpanan dokumen; hanya data terakhir */ #hpSheet .tm em{display:none!important}</style>
+<style>/* HEADER-POLOS (11 Des 2026): header tanpa warna di semua tim */
+html.hp-shell body div#hpTop#hpTop#hpTop{background:#fff!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-bottom:1px solid #ece7f5!important;box-shadow:0 2px 8px rgba(20,20,40,.08)!important}
+html.hp-shell.tema-gelap body div#hpTop#hpTop#hpTop{background:#1d1b26!important;border-bottom-color:#2c2938!important}
+</style>
+<style>/* DD-LABEL-HP (11 Des 2026): label kecil tiap kolom Menu dibeli mendadak di HP */
+.ddt-r .ddl{display:none}
+@media(max-width:700px){.ddt-r .ddl{display:grid;grid-column:2 / 5;grid-template-columns:minmax(0,1fr) 72px;gap:4px;margin:4px 0 -2px;font-size:11px;line-height:1.2;color:#4b3b9a}.ddt-r .ddl b{font-weight:700}}
+</style>
+<style>/* TANPA-TAMBAH-BAWAH (11 Des 2026): tombol "+ Tambah bahan" di bawah kartu dihapus; tambah lewat kapsul + */
+html body #addItem#addItem{display:none!important}
+</style>
+<style>/* HEADER-NYATU (11 Des 2026): header & navigasi kartu tampak satu, tanpa garis pembatas */
+html.hp-shell body div#hpTop#hpTop #skNav{border-top:0!important}
+html.hp-shell.hp-sub body div#hpTop#hpTop#hpTop{border-bottom:0!important;box-shadow:none!important}
+</style>
+<script>(function(){/* HEADER-NYATU */function f(){var k='produksi';try{k=appKini();}catch(e){}document.documentElement.classList.toggle('hp-sub',k!=='produksi');}
+f();setInterval(f,400);})();</script>
+<style>/* HEADER-SEWARNA-DASAR (11 Des 2026): header & navigasi kartu warnanya sama dengan dasar halaman, tanpa bayangan */
+html.hp-shell:not(.tema-gelap) body div#hpTop#hpTop#hpTop,html.hp-shell:not(.tema-gelap) body div#hpTop#hpTop #skNav{background:#fbfbfd!important;box-shadow:none!important}
+html.hp-shell body div#hpTop#hpTop#hpTop{box-shadow:none!important;border-bottom:0!important}
+</style>
+<style>/* PANAH-SEJAJAR-KAPSUL (11 Des 2026): tombol ‹ › sebaris dengan kapsul kartu, judul di atas */
+html.hp-shell:not(.hp-sub) body #hpTop #skNav#skNav{display:grid!important;grid-template-columns:26px minmax(0,1fr) 26px!important;grid-template-rows:auto auto!important;align-items:center!important;column-gap:6px!important;row-gap:1px!important}
+html.hp-shell:not(.hp-sub) body #hpTop #skNav .sk-info{display:contents!important}
+html.hp-shell:not(.hp-sub) body #hpTop #skNav .sk-info>b{grid-column:1 / 4!important;grid-row:1!important;text-align:center!important}
+html.hp-shell:not(.hp-sub) body #hpTop #skNav .sk-dots{grid-column:2!important;grid-row:2!important;min-width:0!important}
+html.hp-shell:not(.hp-sub) body #hpTop #skNav>button[data-sk="-1"]{grid-column:1!important;grid-row:2!important}
+html.hp-shell:not(.hp-sub) body #hpTop #skNav>button[data-sk="1"]{grid-column:3!important;grid-row:2!important}
+html.hp-shell:not(.hp-sub) body #hpTop #skNav .sk-geser{display:none!important}
+</style>
+<style>/* KABUT-BAWAH-HEADER (11 Des 2026): sedikit ruang di bawah kapsul + bayangan kabur, isi halaman "tertelan" saat digulir */
+html.hp-shell body div#hpTop#hpTop#hpTop{overflow:visible!important;padding-bottom:4px!important}
+html.hp-shell body div#hpTop#hpTop#hpTop::after{content:"";position:absolute;left:0;right:0;top:100%;height:18px;pointer-events:none;background:linear-gradient(to bottom,rgba(251,251,253,.95),rgba(251,251,253,0));-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);-webkit-mask-image:linear-gradient(to bottom,#000,transparent);mask-image:linear-gradient(to bottom,#000,transparent)}
+html.hp-shell.hp-sub body div#hpTop#hpTop#hpTop{padding-bottom:0!important}
+html.hp-shell.hp-sub body div#hpTop#hpTop#hpTop::after{display:none}
+html.hp-shell.tema-gelap body div#hpTop#hpTop#hpTop::after{background:linear-gradient(to bottom,rgba(29,27,38,.95),rgba(29,27,38,0))}
 </style>
 </body>
 </html>

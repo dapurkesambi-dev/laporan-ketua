@@ -24,6 +24,34 @@ atur();ikat(document);setInterval(function(){[].slice.call(document.querySelecto
 window.addEventListener('orientationchange',function(){setTimeout(function(){dasar();if(!kunci)tulis(3,true);},300);});})();</script>
 
 <title>Laporan Tim Cuci Ompreng — Dapur Kesambi</title>
+<style>/* PADAT-HP (10 Des 2026): isian, kartu dan tombol Cuci Ompreng di HP lebih rapat dan kecil */
+@media(max-width:900px){
+html body{font-size:14px!important}
+html body .card>h2,html body .card .toggle h2{padding:7px 10px!important;margin-bottom:8px!important;font-size:14px!important}
+html body .field{margin-bottom:8px!important}
+html body label.f{font-size:12px!important;margin-bottom:3px!important}
+html body .hint{font-size:11.5px!important;margin-top:2px!important}
+html body input[type=text],html body input[type=date],html body input[type=password],html body select,html body input[inputmode]{min-height:38px!important;padding:6px 10px!important;border-radius:10px!important}
+html body textarea{min-height:56px!important;padding:6px 10px!important}
+html body .card .idtab input{min-height:32px!important;height:32px!important}
+html body .idtab th,html body .idtab td{min-height:32px!important}
+html body .kat,html body .sj-row{padding:6px 10px!important;gap:8px!important;margin-bottom:6px!important;grid-template-columns:1fr 100px!important;border-radius:10px!important}
+html body .kat .nm,html body .sj-row .nm{font-size:13.5px!important}
+html body .kg input,html body .sj-row .kg input{min-height:36px!important;font-size:14.5px!important}
+html body .sj-st{padding:6px 10px!important;margin-bottom:8px!important;font-size:12px!important}
+html body .sj-sum div{padding:5px 8px!important}
+html body .sj-sum b{font-size:14px!important}
+html body .total{padding:8px 12px!important;border-radius:12px!important}
+html body .total b{font-size:17px!important}
+html body .chips{gap:6px!important}
+html body .chip{min-height:34px!important;padding:5px 12px!important;font-size:13px!important}
+html body .foto{gap:6px!important;grid-template-columns:repeat(4,1fr)!important}
+html body .add{font-size:11.5px!important}
+html body .add svg{width:22px!important;height:22px!important}
+html body .btn{min-height:42px!important;padding:8px 12px!important;font-size:14.5px!important}
+html body .note{padding:7px 10px!important;margin-top:8px!important;font-size:12.5px!important}
+html body .prmbtn{min-height:32px!important;padding:0 12px!important;font-size:13px!important}
+}</style>
 <meta name="description" content="Laporan harian sisa makanan & cuci ompreng — SPPG Dapur Kesambi">
 <meta name="theme-color" content="#0fae84">
 <link rel="manifest" href="manifest.webmanifest">
@@ -1971,7 +1999,7 @@ document.addEventListener('change', async e=>{ const t=e.target; if(t.id!=='prmF
     if(!P||P.format!=='PRODUKSI'){ pesanSj('PDF ini tidak membawa data laporan Tim Produksi. Unduh ulang PDF dari aplikasi Produksi versi terbaru.'); return; }
     if(P.tim!=='pemorsian'){ pesanSj('Ini PDF Tim '+P.tim+'. Pilih PDF laporan Tim Pemorsian.'); return; }
     if(+P.versi>1){ pesanSj('PDF versi lebih baru — perbarui aplikasi Cuci Ompreng.'); return; }
-    if(P.tanggal && P.tanggal!==$('#tanggal').value){ pesanSj('PDF Pemorsian tanggal '+P.tanggal+', sedangkan lembar ini tanggal '+$('#tanggal').value+'. Samakan tanggalnya dulu.'); return; }
+    /* BEDA-TANGGAL-BOLEH (10 Des 2026): PDF beda tanggal tetap dipakai; kolom tanggal merah bila bukan hari ini */
     SJ.manual={}; terapkanPrm({pdf:true,nama:P.petugas||'PDF',waktu:P.dibuat,data:P.data}); isiSajianForm(); simpanDraf();
   }catch(err){ pesanSj('Gagal membaca PDF: '+err.message); } });
 
@@ -2455,6 +2483,7 @@ function buatPdfLokal(d, fotos){
     teks('Diperiksa oleh,', xc, y, {align:'center'}); teks(KOP.pemeriksa.jabatan, xc, y + 5, {align:'center'});
     huruf('bold', 9.5);
     const nk = (S.petugas||'').trim(); if (nk) teks(nk, xk, y + 30, {align:'center'});
+    try{ const tt = baca('ttdKetua',''); if (tt && /^data:image\//.test(tt)) doc.addImage(tt, 'PNG', xk - 18, y + 9, 36, 18); }catch(e){}
     const nm = doc.splitTextToSize(KOP.pemeriksa.nama, lebar-4); if (KOP.pemeriksa.nama) teks(nm, xc, y + 30, {align:'center'});
     doc.setDrawColor(...TEKS); doc.setLineWidth(0.2);
     doc.line(xk - lebar/2 + 7, y + 31.2, xk + lebar/2 - 7, y + 31.2); doc.line(xc - lebar/2 + 7, y + 31.2, xc + lebar/2 - 7, y + 31.2);
@@ -3327,5 +3356,263 @@ try{MQ.addEventListener('change',jadwal)}catch(e){MQ.addListener(jadwal)}
 new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var t=ms[i].target;if(!(t.classList&&t.classList.contains('thp-tg'))){jadwal();return}}}).observe(document.documentElement,{childList:true,subtree:true});
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',jadwal);else jadwal();
 })();</script>
+<script>window.__gbCfg={wadah:'#frm',grup:function(w){var q=function(s){return w.querySelector(s)};var L=[{el:[q(':scope>.idcard')],judul:'Identitas'},{el:[q('#katCard')],judul:'Keterserapan makanan'},{el:[q('#ompCard')],judul:'Ompreng dicuci'},{el:[q('#penCard')],judul:'Penanganan sisa'},{el:[q('#fotoCard')],judul:'Foto dokumentasi'}];
+ [].forEach.call(w.querySelectorAll(':scope>.card:not(.idcard):not(#katCard):not(#ompCard):not(#penCard):not(#fotoCard)'),function(c){if(c.offsetParent!==null||c.classList.contains('gb-x'))L.push({el:[c]})});return L}};</script>
+<style>/* GESER-BAGIAN (10 Des 2026): konsep sama dgn Persiapan/Pengolahan/Pemorsian -- kartu 1 Identitas, satu bagian satu kartu, geser ke samping */
+.gb-nav{display:none}
+@property --kbL{syntax:'<length>';inherits:false;initial-value:0px}
+@property --kbR{syntax:'<length>';inherits:false;initial-value:0px}
+@media (max-width:899px){
+ html.gb-on .gb-x{display:none!important}
+ html.gb-on .gb-nav{display:grid;grid-template-columns:28px minmax(0,1fr) 28px;column-gap:6px;row-gap:3px;align-items:center;position:sticky;top:0;z-index:60;background:var(--card,#fff);padding:5px 10px 5px;margin:0 -2px 10px;border-bottom:1px solid #ece7f5;box-shadow:0 2px 8px rgba(30,47,107,.07)}
+ .gb-nav>button{width:28px;height:28px;min-height:28px!important;border-radius:50%;border:1.5px solid #c3cbe0;background:#f2f4fa;color:#1e2f6b;font-size:15px;font-weight:800;line-height:1;padding:0;cursor:pointer}
+ .gb-nav>button:disabled{opacity:.35}
+ .gb-nav>b{grid-column:2;text-align:center;font-size:13px;color:#1e2f6b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:28px}
+ .gb-nav>b::after{content:'  ⇆';font-weight:400;color:#8a92ad}
+ .gb-nav .gb-dots{grid-column:1/-1;display:flex;flex-wrap:nowrap;gap:6px;overflow-x:auto;scrollbar-width:none;padding:1px 0 2px;
+  --kbL:0px;--kbR:0px;transition:--kbL .35s ease,--kbR .35s ease;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 var(--kbL),#000 calc(100% - var(--kbR)),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 var(--kbL),#000 calc(100% - var(--kbR)),transparent 100%)}
+ .gb-nav .gb-dots::-webkit-scrollbar{display:none}
+ .gb-nav .gb-dots.kb-kiri{--kbL:44px}.gb-nav .gb-dots.kb-kanan{--kbR:44px}
+ .gb-nav .gb-chip{flex:0 0 calc((100% - 18px)/4);height:26px;border-radius:999px;border:1.5px solid #c3cbe0;background:#fff;color:#1e2f6b;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 8px;white-space:nowrap;overflow:hidden;cursor:pointer;font-family:inherit}
+ .gb-nav .gb-chip.panjang{justify-content:flex-start;-webkit-mask-image:linear-gradient(90deg,#000 70%,transparent);mask-image:linear-gradient(90deg,#000 70%,transparent)}
+ .gb-nav .gb-chip.on{flex:0 0 auto;min-width:calc((100% - 18px)/4);max-width:70%;background:#1e2f6b;border-color:#1e2f6b;color:#fff;-webkit-mask-image:none;mask-image:none;justify-content:center;animation:gbPop .25s ease}
+ @keyframes gbPop{from{transform:scale(.9)}to{transform:none}}
+ html.gb-on .gb-kanan{animation:gbKanan .22s ease}
+ html.gb-on .gb-kiri{animation:gbKiri .22s ease}
+ @keyframes gbKanan{from{transform:translateX(28%);opacity:.2}to{transform:none;opacity:1}}
+ @keyframes gbKiri{from{transform:translateX(-28%);opacity:.2}to{transform:none;opacity:1}}
+ html.tema-gelap .gb-nav{background:#1f1f1f;border-color:#333}html.tema-gelap .gb-nav .gb-chip{background:#262626;color:#e5e7eb;border-color:#3a3a3a}html.tema-gelap .gb-nav>b{color:#e5e7eb}
+}
+</style>
+<script>(function(){/* GESER-BAGIAN */
+var C=window.__gbCfg;if(!C)return;var MQ=matchMedia('(max-width:899px)'),root=document.documentElement,g=0,gLama=-1,nav=null,KEY='gb-idx-'+location.pathname;
+try{g=+sessionStorage.getItem(KEY)||0}catch(e){}
+function grup(){var w=document.querySelector(C.wadah);return w?C.grup(w).filter(function(x){return x.el.length&&x.el.every(Boolean)}):[]}
+function judul(x){if(x.judul)return x.judul;var h=x.el[0].querySelector('h2,h3,.ttl,label,b,strong');var t=h?h.textContent:'';t=t.replace(/\(.*?\)/g,'');t=t.replace(/^\s*[A-Z]\.\s*/,'').replace(/\s+/g,' ').trim();t=t.replace(/\s*\d+\s*\/\s*\d+.*$/,'');return t.split(/ [—–-] /)[0].slice(0,40)||'Bagian'}
+function buatNav(){if(nav&&document.body.contains(nav))return nav;nav=document.createElement('div');nav.className='gb-nav';nav.innerHTML='<button type="button" data-gb="-1" aria-label="Sebelumnya">‹</button><b></b><button type="button" data-gb="1" aria-label="Berikutnya">›</button><div class="gb-dots"></div>';
+ nav.addEventListener('click',function(e){var b=e.target.closest('[data-gb]');if(b){ke(g+(+b.dataset.gb),true);return}var c=e.target.closest('.gb-chip');if(c)ke(+c.dataset.i,true)});
+ nav.querySelector('.gb-dots').addEventListener('scroll',function(){kabut(false)},{passive:true});return nav}
+function kabut(pusat){var d=nav&&nav.querySelector('.gb-dots');if(!d)return;[].forEach.call(d.children,function(x){x.classList.toggle('panjang',x.scrollWidth>x.clientWidth+1)});
+ if(pusat){var on=d.children[g];if(on)d.scrollTo({left:on.offsetLeft-d.offsetLeft-(d.clientWidth-on.offsetWidth)/2,behavior:'smooth'})}
+ d.classList.toggle('kb-kiri',d.scrollLeft>2);d.classList.toggle('kb-kanan',d.scrollLeft<d.scrollWidth-d.clientWidth-2)}
+var arah='';
+function terap(){var on=MQ.matches,G=grup();root.classList.toggle('gb-on',on&&G.length>1);
+ if(!on||G.length<2){if(nav)nav.style.display='none';document.querySelectorAll('.gb-x').forEach(function(e){e.classList.remove('gb-x')});return}
+ if(g>=G.length)g=G.length-1;if(g<0)g=0;
+ G.forEach(function(x,i){x.el.forEach(function(e){var h=i!==g;if(e.classList.contains('gb-x')!==h)e.classList.toggle('gb-x',h)})});
+ var n=buatNav();n.style.display='';var first=G[0].el[0];if(n.nextElementSibling!==first)first.parentNode.insertBefore(n,first);
+ var t='Kartu '+(g+1)+' dari '+G.length+' · '+judul(G[g]);var b=n.querySelector('b');if(b.textContent!==t)b.textContent=t;
+ n.querySelector('[data-gb="-1"]').disabled=g<=0;n.querySelector('[data-gb="1"]').disabled=g>=G.length-1;
+ var d=n.querySelector('.gb-dots');if(d.children.length!==G.length){var h='';for(var i=0;i<G.length;i++)h+='<button type="button" class="gb-chip" data-i="'+i+'"></button>';d.innerHTML=h}
+ [].forEach.call(d.children,function(c,i){var s=(i===0?'🪪 ':i+'. ')+judul(G[i]);if(c.textContent!==s)c.textContent=s;c.classList.toggle('on',i===g)});
+ if(g!==gLama){gLama=g;kabut(true);if(arah){var cls=arah;G[g].el.forEach(function(e){e.classList.remove('gb-kanan','gb-kiri');void e.offsetWidth;e.classList.add(cls)});arah=''}}else kabut(false)}
+function ke(i,anim){var G=grup();i=Math.max(0,Math.min(i,G.length-1));if(i===g)return;arah=i>g?'gb-kanan':'gb-kiri';g=i;try{sessionStorage.setItem(KEY,g)}catch(e){}terap();
+ if(nav){var y=nav.getBoundingClientRect().top;if(y<-2||y>80)scrollTo({top:scrollY+y,behavior:'auto'})}}
+window.__gbKe=ke;
+var sx=0,sy=0,ok=false;
+document.addEventListener('touchstart',function(e){if(!root.classList.contains('gb-on'))return;var t=e.target;var w=document.querySelector(C.wadah);ok=!!(w&&w.contains(t))&&!t.closest('input,textarea,select,canvas,[contenteditable],.gb-nav,.kbtn,table,.sheet-scroll,.thp-geser,[data-noswipe]');if(!ok)return;sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+document.addEventListener('touchend',function(e){if(!ok)return;ok=false;var t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(Math.abs(dx)>60&&Math.abs(dx)>1.6*Math.abs(dy))ke(g+(dx<0?1:-1),true)},{passive:true});
+var jalan=false;function jadwal(){if(jalan)return;jalan=true;Promise.resolve().then(function(){jalan=false;terap()})}
+new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){if(nav&&nav.contains(ms[i].target))continue;jadwal();return}}).observe(document.body,{childList:true,subtree:true});
+try{MQ.addEventListener('change',terap)}catch(e){MQ.addListener(terap)}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',terap);else terap();setTimeout(terap,600);
+})();</script>
+<style>/* IDENTITAS-SERAGAM (10 Des 2026): identitas & huruf disamakan dgn Persiapan-Pemorsian (HP) */
+@media (max-width:899px){
+ body,input,select,textarea,button{font-family:Calibri,Carlito,'Segoe UI',system-ui,sans-serif}
+ html.gb-on .gb-nav .gb-chip{font-size:12px!important;height:26px!important}
+ html body #frm .idcard>h2,html body #frm .idcard .gb-h{font-size:14.5px!important;font-weight:700!important;color:#4b3b9a!important;background:#faf7ff!important;padding:6px 10px!important;margin:0!important;min-height:0!important;line-height:1.5}
+ html body #frm .idcard{border:1px solid #efe6f0!important;border-radius:18px!important;background:#fff!important;font-size:15px}
+ html body #frm .idcard :is(label.f,.lbl-id){display:block;font-size:13.5px!important;font-weight:700!important;color:#4b3b9a!important;margin:10px 0 3px!important}
+ html body #frm .idcard :is(input:not([type=checkbox]):not([type=radio]):not([type=file]),select){height:30px!important;min-height:30px!important;font-size:16px!important;font-weight:400!important;color:#2f2a44!important;border:1px solid #d9cff7!important;border-radius:12px!important;padding:0 14px!important;background:#fff!important;box-shadow:none!important;width:100%!important;box-sizing:border-box}
+ html body #frm .idcard :is(.tgbtn,label.btn){background:#1e2f6b!important;color:#fff!important;border:0!important;border-radius:8px!important;font-size:12.5px!important;font-weight:600!important;min-height:28px!important;height:auto!important;padding:5px 10px!important;display:inline-flex;align-items:center;gap:6px}
+}
+@media (max-width:899px){
+ html.gb-on #statusIsi{display:none!important}
+ html body #frm .idcard .hint,html body #frm .idcard .mute,html body #frm .idcard small{font-size:12.5px!important;line-height:1.45}
+}</style>
+<style>/* LIHAT-DULU (10 Des 2026): bagian terkunci bisa dilihat jelas tanpa diisi */
+html.fp-lihat .fp-terkunci{opacity:1!important;filter:none!important}
+.fp-lihatbtn{display:inline-flex;align-items:center;gap:6px;margin:-4px 0 10px;height:28px;padding:0 12px;border-radius:999px;border:1.5px solid #c3cbe0;background:#f2f4fa;color:#1e2f6b;font-weight:700;font-size:12.5px;cursor:pointer;font-family:inherit}
+html.fp-lihat .fp-lihatbtn{background:#1e2f6b;color:#fff;border-color:#1e2f6b}
+</style>
+<script>(function(){/* LIHAT-DULU */
+var K='fp-lihat',root=document.documentElement;try{if(sessionStorage.getItem(K)==='1')root.classList.add('fp-lihat')}catch(e){}
+function teks(){return root.classList.contains('fp-lihat')?'🙈 Sembunyikan lagi':'👁 Lihat dulu isi bagian lain'}
+function pasang(){var ps=document.querySelectorAll('.fp-pesan');var b=document.querySelector('.fp-lihatbtn');
+ if(!ps.length||!document.querySelector('.fp-terkunci')){if(b)b.remove();return}
+ var p=ps[0];if(!b){b=document.createElement('button');b.type='button';b.className='fp-lihatbtn'}
+ if(b.previousElementSibling!==p)p.insertAdjacentElement('afterend',b);var t=teks();if(b.textContent!==t)b.textContent=t}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.fp-lihatbtn');if(!b)return;e.preventDefault();var on=root.classList.toggle('fp-lihat');try{sessionStorage.setItem(K,on?'1':'0')}catch(x){}pasang()},true);
+var T=0;new MutationObserver(function(){clearTimeout(T);T=setTimeout(pasang,120)}).observe(document.documentElement,{childList:true,subtree:true});
+setTimeout(pasang,500);})();</script>
+<style>.fp-tglbtn{display:inline-flex;align-items:center;height:28px;margin-top:6px;padding:0 12px;border-radius:8px;border:0;background:#1e2f6b;color:#fff;font-weight:700;font-size:12.5px;cursor:pointer;font-family:inherit}</style>
+<script>(function(){/* PAKAI-TANGGAL-PDF (10 Des 2026): bila tanggal PDF Pemorsian beda, satu tombol untuk memakai tanggal PDF lalu isi ulang */
+var berkas=null;
+document.addEventListener('change',function(e){if(e.target&&e.target.id==='prmFile'&&e.target.files&&e.target.files[0])berkas=e.target.files[0]},true);
+function cek(){var st=document.getElementById('sjStatus');if(!st)return;var m=/PDF Pemorsian tanggal (\d{4}-\d{2}-\d{2}).*Samakan tanggalnya/.exec(st.textContent);var b=document.getElementById('fpTglBtn');
+ if(!m||!berkas){if(b)b.remove();return}
+ if(!b){b=document.createElement('button');b.type='button';b.id='fpTglBtn';b.className='fp-tglbtn';st.insertAdjacentElement('afterend',b)}
+ var d=m[1].split('-'),t='📅 Pakai tanggal PDF ('+(+d[2])+'/'+(+d[1])+'/'+d[0]+') lalu isi otomatis';if(b.textContent!==t)b.textContent=t;b.dataset.tgl=m[1]}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#fpTglBtn');if(!b)return;e.preventDefault();var tg=document.getElementById('tanggal');if(!tg||!berkas)return;
+ tg.value=b.dataset.tgl;tg.dispatchEvent(new Event('input',{bubbles:true}));tg.dispatchEvent(new Event('change',{bubbles:true}));
+ setTimeout(function(){try{var inp=document.getElementById('prmFile');var dt=new DataTransfer();dt.items.add(berkas);inp.files=dt.files;inp.dispatchEvent(new Event('change',{bubbles:true}))}catch(x){}},150)},true);
+var T=0;new MutationObserver(function(){clearTimeout(T);T=setTimeout(cek,100)}).observe(document.documentElement,{childList:true,subtree:true,characterData:true});
+})();</script>
+<style>/* TANGGAL-MERAH (10 Des 2026): kolom tanggal merah bila bukan hari ini */
+input[type=date].tgl-bukan{border-color:#dc2626!important;background:#fef2f2!important;color:#b91c1c!important;box-shadow:0 0 0 2px rgba(220,38,38,.15)!important}
+.tgl-bukan-ket{display:block;margin-top:3px;font-size:12px;font-weight:700;color:#b91c1c}
+</style>
+<script>(function(){/* TANGGAL-MERAH */
+var SEL='#frm #tanggal';
+function hari(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function tandai(){document.querySelectorAll(SEL).forEach(function(i){var bukan=!!i.value&&i.value!==hari();if(i.classList.contains('tgl-bukan')!==bukan)i.classList.toggle('tgl-bukan',bukan);
+ var k=i.nextElementSibling&&i.nextElementSibling.classList&&i.nextElementSibling.classList.contains('tgl-bukan-ket')?i.nextElementSibling:null;
+ if(bukan){if(!k){k=document.createElement('small');k.className='tgl-bukan-ket';i.insertAdjacentElement('afterend',k)}var t='⚠ Bukan tanggal hari ini';if(k.textContent!==t)k.textContent=t}else if(k)k.remove()})}
+document.addEventListener('input',tandai,true);document.addEventListener('change',function(){setTimeout(tandai,50)},true);
+var T=0;new MutationObserver(function(){clearTimeout(T);T=setTimeout(tandai,150)}).observe(document.documentElement,{childList:true,subtree:true});
+setInterval(tandai,3000);tandai();})();</script>
+<style>/* HAPUS-MERAH (10 Des 2026) */
+html body button[data-tmhapus]:not(#z){display:inline-flex!important;align-items:center;justify-content:center;gap:4px;height:30px!important;min-height:30px!important;padding:0 10px!important;border:1px solid #f3b5ae!important;border-radius:10px!important;background:#fef3f2!important;color:#b42318!important;font-size:12.5px!important;font-weight:700!important;cursor:pointer;box-shadow:none!important;width:auto!important;font-size:0!important}
+html body button[data-tmhapus]:not(#z)::after{content:"Hapus";font-size:12.5px}
+html body button[data-tmhapus]:not(#z):hover{background:#b42318!important;border-color:#b42318!important;color:#fff!important}
+</style>
+<style>/* NARASI-DI-JUDUL (10 Des 2026): penjelasan tersembunyi, muncul bila judul kartu ditekan */ html body #frm .card:not(.narasi-buka)>:is(p.lead,html body .lead),html body #frm .card:not(.narasi-buka) .hint:not([id]):not(td .hint),html body #frm .idcard:not(.narasi-buka)>.hint:not([id]){display:none!important}
+.ada-narasi>:is(h2,.sec-h,.sheet-bar){cursor:pointer}
+.ada-narasi>h2::after,.ada-narasi>.sheet-bar h2::after{content:"ⓘ";display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;margin-left:6px;border-radius:50%;background:#e8ecf7;color:#1e2f6b;font-size:11px;font-weight:700;vertical-align:middle;flex:none}
+.narasi-buka>h2::after{background:#1e2f6b;color:#fff}
+</style>
+<script>(function(){/* NARASI-DI-JUDUL */
+var SEL='#frm .card>:is(p.lead,.lead),#frm .card .hint:not([id]):not(td .hint),#frm .idcard>.hint:not([id])';
+function tandai(){document.querySelectorAll(SEL).forEach(function(e){var c=e.closest(".card,.idcard");if(c&&!c.classList.contains("ada-narasi"))c.classList.add("ada-narasi")})}
+document.addEventListener("click",function(e){var h=e.target.closest&&e.target.closest(".ada-narasi>h2,.ada-narasi>.sheet-bar");if(!h||e.target.closest("input,button,select,label,a,textarea"))return;h.parentElement.classList.toggle("narasi-buka")});
+var T=0;new MutationObserver(function(){clearTimeout(T);T=setTimeout(tandai,150)}).observe(document.documentElement,{childList:true,subtree:true});setTimeout(tandai,600)})();</script>
+
+<style>/* NARASI-LANGKAH (11 Des 2026) */
+html body .tgbar:not(.buka)>small{display:none!important}
+html body #bawahForm>small{display:none!important}
+html body #katCard td .nm{cursor:pointer}
+html body #katCard td:not(.buka)>.hint{display:none!important}
+.fp-info{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;margin-left:6px;border-radius:50%;border:0;background:#e8ecf7;color:#1e2f6b;font-size:12px;font-weight:700;cursor:pointer;vertical-align:middle;padding:0}
+.buka>.fp-info{background:#1e2f6b;color:#fff}
+</style>
+<script>(function(){function pasang(){var t=document.querySelector('.tgbar');if(t&&t.querySelector('small')&&!t.querySelector('.fp-info')){var b=document.createElement('button');b.type='button';b.className='fp-info';b.textContent='ⓘ';b.title='Penjelasan';t.insertBefore(b,t.querySelector('small'))}}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.tgbar>.fp-info');if(b){b.parentElement.classList.toggle('buka');return}var n=e.target.closest&&e.target.closest('#katCard td .nm');if(n&&n.parentElement.querySelector('.hint'))n.parentElement.classList.toggle('buka')});
+var T=0;new MutationObserver(function(){clearTimeout(T);T=setTimeout(pasang,150)}).observe(document.documentElement,{childList:true,subtree:true});setTimeout(pasang,500)})();</script>
+<style>/* TANPA-LIHAT-DULU (11 Des 2026) */ .fp-lihatbtn{display:none!important}html.fp-lihat .fp-terkunci{opacity:.35!important;filter:grayscale(.5)!important}</style>
+<script>try{sessionStorage.removeItem("fp-lihat")}catch(e){}document.documentElement.classList.remove("fp-lihat");</script>
+<style>/* KAPSUL-SERAGAM (11 Des 2026): ukuran kapsul navigasi sama dgn Persiapan */
+@media (max-width:899px){
+ html body .gb-nav .gb-chip:not(#z):not(#y){height:26px!important;min-height:26px!important;max-height:26px!important;padding:0 8px!important;font-size:12px!important;line-height:1!important;border-width:1.5px!important;border-radius:999px!important;margin:0!important;box-shadow:none!important}
+ html body .gb-nav>button:not(#z):not(#y){width:28px!important;height:28px!important;min-height:28px!important;min-width:28px!important;padding:0!important;font-size:15px!important}
+ html body .gb-nav:not(#z){padding:5px 10px!important}
+}
+</style>
+<style>/* TANPA-PANAH */ #fpPanah,.fp-panah{display:none!important}</style>
+<style>/* IKON-INFO-RAPI (11 Des 2026): ikon i bulat kecil yang rapi */
+html body .fp-info:not(#z):not(#y){width:20px!important;height:20px!important;min-width:20px!important;min-height:20px!important;max-height:20px!important;padding:0!important;border-radius:50%!important;border:1.5px solid #1e2f6b!important;background:#fff!important;color:#1e2f6b!important;font:italic 700 12px/1 Georgia,'Times New Roman',serif!important;display:inline-flex!important;align-items:center;justify-content:center;flex:none!important;box-shadow:none!important;align-self:center}
+html body .buka>.fp-info:not(#z):not(#y){background:#1e2f6b!important;color:#fff!important}
+html body .ada-narasi>h2::after,html body .gh>span>b::after{content:"i"!important;width:16px!important;height:16px!important;border-radius:50%!important;border:1.5px solid #1e2f6b!important;background:#fff!important;color:#1e2f6b!important;font:italic 700 11px/1 Georgia,'Times New Roman',serif!important;box-sizing:border-box}
+html body .narasi-buka>h2::after,html body .gh.buka>span>b::after{background:#1e2f6b!important;color:#fff!important}
+</style>
+<script>(function(){function t(){document.querySelectorAll('.fp-info').forEach(function(b){if(b.textContent!=='i')b.textContent='i'})}var T=0;new MutationObserver(function(){clearTimeout(T);T=setTimeout(t,100)}).observe(document.documentElement,{childList:true,subtree:true});setTimeout(t,600)})();</script>
+<style>/* TANPA-PESAN-KUNCI */ .fp-pesan{display:none!important}</style>
+<style>/* HURUF-KECIL-CUCI (11 Des 2026): huruf & tata letak ringkas seperti Kebersihan/Driver */
+@media (max-width:899px){
+ html body #frm :is(h1,h2,h3,h4,p,span,b,strong,em,small,label,div,td,th,li,a,button,input,select,textarea,summary,dt,dd):not(.gb-nav):not(.gb-nav *):not(#bolaUnduh):not(#bolaUnduh *):not(.fp-info){font-size:12px!important;line-height:1.4}
+ html body #frm :is(h2,h3):not(.gb-nav *){font-weight:700!important}
+ html body #frm :is(input:not([type=checkbox]):not([type=radio]):not([type=file]),select):not(#z):not(#y):not(#w){height:28px!important;min-height:28px!important;padding:0 10px!important;font-size:12px!important;border-radius:10px!important}
+ html body #frm textarea:not(#z){min-height:56px!important;font-size:12px!important}
+ html body #frm .idcard label.f:not(#z){font-size:12px!important;margin:8px 0 3px!important}
+ html body #frm .card>h2:not(#z){padding:6px 10px!important;min-height:0!important}
+ html body #frm :is(button,.btn,label.tgbtn):not(.fp-info):not(.gb-nav *):not(#z){min-height:28px!important}
+ html body #frm label.tgbtn:not(#z):not(#y){height:28px!important;display:inline-flex!important;align-items:center;color:#fff!important}
+ html body #frm .idcard .field:not(#z){margin:0 0 2px!important}
+ html body #frm table.idtab:not(#z) :is(th,td){padding-top:0!important;padding-bottom:2px!important;min-height:0!important;height:auto!important;border:0!important}
+ html body #frm table.idtab:not(#z) th{padding-top:8px!important}
+ html body #frm table.idtab:not(#z) th label{margin:0!important}
+}
+</style>
+<style>/* TOMBOL-PDF-RAPI (11 Des 2026): tombol Masukkan PDF kecil & bersih */
+html body label.tgbtn:not(#z):not(#y):not(#w){display:inline-flex!important;align-items:center;gap:6px;height:26px!important;min-height:26px!important;padding:0 11px 0 9px!important;border-radius:999px!important;border:1px solid #c3cbe0!important;background:#eef1fa!important;color:#1e2f6b!important;font-size:12px!important;font-weight:700!important;box-shadow:none!important;cursor:pointer;margin:6px 0!important;line-height:1!important}
+html body label.tgbtn:not(#z):not(#y):not(#w) *{color:#1e2f6b!important;font-size:12px!important}
+html body label.tgbtn svg{width:14px;height:14px;flex:none;stroke:#1e2f6b;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+html body label.tgbtn.fp-tunjuk:not(#z){animation:pdfDenyut 1.6s ease-in-out infinite!important;box-shadow:0 0 0 0 rgba(30,47,107,.35)!important}
+@keyframes pdfDenyut{0%{box-shadow:0 0 0 0 rgba(30,47,107,.35)}70%{box-shadow:0 0 0 6px rgba(30,47,107,0)}100%{box-shadow:0 0 0 0 rgba(30,47,107,0)}}
+html body label.tgbtn:hover{background:#1e2f6b!important;color:#fff!important}html body label.tgbtn:hover *{color:#fff!important}html body label.tgbtn:hover svg{stroke:#fff}
+</style>
+<script>(function(){var IK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 18v-6M9.5 14.5 12 12l2.5 2.5"/></svg>';
+function rapi(){document.querySelectorAll('label.tgbtn').forEach(function(l){if(l.querySelector('svg'))return;for(var n=l.firstChild;n;n=n.nextSibling){if(n.nodeType===3&&n.textContent.trim()){n.textContent=n.textContent.replace(/^\s*[\u{1F300}-\u{1FAFF}\u2600-\u27BF]\uFE0F?\s*/u,'');break}}l.insertAdjacentHTML('afterbegin',IK)})}
+var T=0;new MutationObserver(function(){clearTimeout(T);T=setTimeout(rapi,100)}).observe(document.documentElement,{childList:true,subtree:true});setTimeout(rapi,400)})();</script>
+<style>/* TANPA-PETUNJUK-PDF (11 Des 2026) */ html body #frm .idcard .sb-leg{display:none!important} html body #sjStatus.kosong-petunjuk{display:none!important}</style>
+<script>(function(){function c(){var s=document.getElementById('sjStatus');if(!s)return;var k=/^Tekan "Masukkan PDF/.test(s.textContent.trim());if(s.classList.contains('kosong-petunjuk')!==k)s.classList.toggle('kosong-petunjuk',k)}var T=0;new MutationObserver(function(){clearTimeout(T);T=setTimeout(c,60)}).observe(document.documentElement,{childList:true,subtree:true,characterData:true});setTimeout(c,300)})();</script>
+<style>/* TANPA-KEKUATAN-TIM (11 Des 2026): seperti Persiapan, anggota tim & data tetap disembunyikan */ html body #frm .idcard #timBox{display:none!important}</style>
+<style>/* BOLA-SEMBUNYI-SAAT-DIALOG (11 Des 2026) */ body:has(.ovl:not(.hide)) #bolaUnduh,body:has(dialog[open]) #bolaUnduh,body:has(.modal.on) #bolaUnduh,body:has(.modal.open) #bolaUnduh,body:has(#fgMenu:not([hidden])) #bolaUnduh,body:has(#kbFgMenu:not([hidden])) #bolaUnduh,body:has(#fgLihat:not([hidden])) #bolaUnduh{display:none!important}</style>
+<style>/* TANPA-RIWAYAT (11 Des 2026): tanpa riwayat/penyimpanan dokumen; hanya data terakhir */ #tabRwBtn,[data-tab="riwayat"],.rw-chip,.rw-bawah{display:none!important}</style>
+<style>/* HEADER-SERAGAM (11 Des 2026): navigasi kartu sub-aplikasi menempel di bawah header, ukuran sama dengan Produksi */
+html:is(.hp-shell,.hp-dalam) body .gb-nav.gb-nav:not(#z):not(#y){border-radius:0!important;box-shadow:none!important;background:#fbfbfd!important;border:0!important;padding:1px 8px 1px!important;gap:1px 4px!important;top:0!important;width:auto!important;max-width:none!important}
+html:is(.hp-shell,.hp-dalam) body .gb-nav:not(#z):not(#y)>button{width:26px!important;height:26px!important;min-width:26px!important}
+html:is(.hp-shell,.hp-dalam) body .gb-nav:not(#z):not(#y)>b{line-height:26px!important}
+html:is(.hp-shell,.hp-dalam) body .gb-nav:not(#z):not(#y) .gb-dots{padding-top:0!important;padding-bottom:0!important}
+</style>
+<script>(function(){/* HEADER-SERAGAM */
+function f(){var c=document.documentElement.classList;if(!c.contains('hp-shell')&&!c.contains('hp-dalam'))return;[].slice.call(document.querySelectorAll('.gb-nav')).forEach(function(g){
+ if(!g.offsetParent)return;['margin-top','margin-left','margin-right'].forEach(function(p){g.style.removeProperty(p);});
+ var r=g.getBoundingClientRect();if(!r.width)return;var t=r.top+window.scrollY;
+ g.style.setProperty('margin-top',(-t)+'px','important');g.style.setProperty('margin-left',(-r.left)+'px','important');g.style.setProperty('margin-right',(-(window.innerWidth-r.right))+'px','important');var q=g.getBoundingClientRect(),dl=q.left,dr=document.documentElement.clientWidth-q.right;if(dl||dr){g.style.setProperty('margin-left',(-r.left-dl)+'px','important');g.style.setProperty('margin-right',(-(window.innerWidth-r.right)-dr)+'px','important');}});}
+window.__hsFit=f;addEventListener('load',function(){setTimeout(f,60);});addEventListener('resize',function(){setTimeout(f,60);});setTimeout(f,700);setTimeout(f,1600);
+new MutationObserver(function(){clearTimeout(window.__hsT);window.__hsT=setTimeout(function(){if(window.scrollY<5)f();},120);}).observe(document.documentElement,{attributes:true,attributeFilter:['class']});})();</script>
+<style>/* TTD-CUCI (11 Des 2026): tanda tangan ketua tim di Identitas, sama dengan tim lain */
+#ttdCuci{margin:10px 0 0}
+#ttdCuci .td-l{display:block;font-size:13px;font-weight:700;color:#4b3b9a;margin:0 0 4px}
+#ttdCuci .td-v{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#ttdCuci img{height:64px;width:auto;max-width:180px;object-fit:contain;border-radius:8px;border:1px solid #e3dcf3;background:#fff}
+#ttdCuci img.hide{display:none}
+#ttdCuci button,#ttdCuciM .mrow button{background:#1e2f6b;color:#fff;border:0;border-radius:8px;font:600 12.5px/1 inherit;font-family:inherit;min-height:28px;padding:6px 12px;cursor:pointer}
+#ttdCuciM{position:fixed;inset:0;z-index:2147483000;background:rgba(20,16,40,.45);display:flex;align-items:center;justify-content:center;padding:16px}
+#ttdCuciM.hide{display:none}
+#ttdCuciM .mbox{background:#fff;border-radius:16px;padding:14px;width:min(420px,100%)}
+#ttdCuciM h3{margin:0 0 4px;font-size:15px;color:#1e2f6b}
+#ttdCuciM p{margin:0 0 8px;font-size:12px;color:#6b6585}
+#ttdCuciM canvas{width:100%;height:180px;touch-action:none;display:block;background:#fff;border:1.5px dashed #c9bcff;border-radius:10px}
+#ttdCuciM .mrow{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}
+#ttdCuciM .mrow button.lain{background:#eef0f7;color:#1e2f6b}
+body:has(#ttdCuciM:not(.hide)) #bolaUnduh{display:none!important}
+/* TANPA-TOMBOL-BAWAH: unduh lewat bola saja (tombol tetap ada di luar layar supaya bola berfungsi) */
+#bawahForm{position:absolute!important;left:-9999px!important;top:0!important;width:300px!important;height:1px!important;overflow:hidden!important;margin:0!important}
+</style>
+<script>(function(){/* TTD-CUCI */
+function el(i){return document.getElementById(i)}
+function ambil(){try{return JSON.parse(localStorage.getItem('lkpco.ttdKetua')||'""')||''}catch(e){return ''}}
+function taruh(v){try{localStorage.setItem('lkpco.ttdKetua',JSON.stringify(v||''))}catch(e){}}
+function pasang(){var t=document.querySelector('#frm .idtab, .idcard .idtab');if(!t)return;var w=el('ttdCuci');
+ if(!w){w=document.createElement('div');w.id='ttdCuci';w.innerHTML='<span class="td-l">Tanda tangan ketua tim</span><div class="td-v"><img alt="Tanda tangan ketua tim" class="hide"><button type="button">Tanda tangan</button></div>';t.insertAdjacentElement('afterend',w);w.querySelector('button').onclick=buka}
+ var s=ambil(),im=w.querySelector('img');if(s)im.src=s;else im.removeAttribute('src');im.classList.toggle('hide',!s);w.querySelector('button').textContent=s?'Ganti tanda tangan':'Tanda tangan'}
+function buka(){var m=el('ttdCuciM');if(!m){m=document.createElement('div');m.id='ttdCuciM';document.body.appendChild(m)}
+ m.innerHTML='<div class="mbox"><h3>Tanda tangan ketua tim</h3><p>Coret tanda tangan di kotak ini.</p><canvas></canvas><div class="mrow"><button type="button" class="lain" data-a="h">Hapus</button><button type="button" class="lain" data-a="x">Batal</button><button type="button" data-a="ok">Simpan</button></div></div>';
+ m.classList.remove('hide');var c=m.querySelector('canvas'),dp=window.devicePixelRatio||1,g=c.getContext('2d'),on=false,ink=false,r=c.getBoundingClientRect();
+ c.width=(r.width||300)*dp;c.height=(r.height||180)*dp;g.setTransform(dp,0,0,dp,0,0);g.lineWidth=2.4;g.lineCap='round';g.lineJoin='round';g.strokeStyle='#111';
+ function P(e){var q=c.getBoundingClientRect();return[e.clientX-q.left,e.clientY-q.top]}
+ c.onpointerdown=function(e){on=true;try{c.setPointerCapture(e.pointerId)}catch(_){}var p=P(e);g.beginPath();g.moveTo(p[0],p[1])};
+ c.onpointermove=function(e){if(!on)return;var p=P(e);g.lineTo(p[0],p[1]);g.stroke();ink=true};
+ c.onpointerup=c.onpointercancel=function(){on=false};
+ m.onclick=function(e){var a=e.target.closest&&e.target.closest('[data-a]');if(!a){if(e.target===m)m.classList.add('hide');return}var k=a.dataset.a;
+  if(k==='h'){g.clearRect(0,0,c.width,c.height);ink=false;return}
+  if(k==='ok'){if(ink)taruh(c.toDataURL('image/png'));else taruh('');}
+  m.classList.add('hide');pasang()}}
+window.__ttdCuci={pasang:pasang,hapus:function(){taruh('');pasang()}};
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',pasang);else pasang();setTimeout(pasang,800);})();</script>
+<style>/* PANAH-SEJAJAR-KAPSUL (11 Des 2026): tombol ‹ › sebaris dengan kapsul kartu, judul di atas */
+html:is(.hp-shell,.hp-dalam) body .gb-nav.gb-nav:not(#z):not(#y):not(#x){display:grid!important;grid-template-columns:26px minmax(0,1fr) 26px!important;grid-template-rows:auto auto!important;align-items:center!important;column-gap:6px!important;row-gap:1px!important}
+html:is(.hp-shell,.hp-dalam) body .gb-nav:not(#z):not(#y)>b{grid-column:1 / 4!important;grid-row:1!important;text-align:center!important}
+html:is(.hp-shell,.hp-dalam) body .gb-nav:not(#z):not(#y) .gb-dots{grid-column:2!important;grid-row:2!important;min-width:0!important;width:auto!important;margin:0!important}
+html:is(.hp-shell,.hp-dalam) body .gb-nav:not(#z):not(#y)>button[data-gb="-1"]{grid-column:1!important;grid-row:2!important}
+html:is(.hp-shell,.hp-dalam) body .gb-nav:not(#z):not(#y)>button[data-gb="1"]{grid-column:3!important;grid-row:2!important}
+</style>
+<style>/* KABUT-BAWAH-HEADER (11 Des 2026) */
+html:is(.hp-shell,.hp-dalam) body .gb-nav.gb-nav:not(#z):not(#y):not(#x){padding-bottom:5px!important;overflow:visible!important}
+html:is(.hp-shell,.hp-dalam) body .gb-nav.gb-nav:not(#z)::after{content:"";position:absolute;left:0;right:0;top:100%;height:18px;pointer-events:none;background:linear-gradient(to bottom,rgba(251,251,253,.95),rgba(251,251,253,0));-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);-webkit-mask-image:linear-gradient(to bottom,#000,transparent);mask-image:linear-gradient(to bottom,#000,transparent)}
+html.tema-gelap body .gb-nav.gb-nav:not(#z)::after{background:linear-gradient(to bottom,rgba(29,27,38,.95),rgba(29,27,38,0))}
+</style>
 </body>
 </html>
