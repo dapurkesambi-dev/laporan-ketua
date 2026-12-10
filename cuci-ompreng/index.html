@@ -1472,7 +1472,7 @@ window.FolderPusat.segarkan();})();</script>
         <h2><span class="ic i1"></span>Identitas — Tim Cuci Ompreng</h2>
         <div class="idsum" id="idSum" title="Ketuk untuk membuka/mengubah identitas"></div>
         <div class="tgbar"><label class="tgbtn" for="prmFile">📥 Masukkan PDF Laporan Tim Pemorsian</label><input type="file" id="prmFile" accept="application/pdf,.pdf" hidden><small>Jumlah porsi, menu, dan berat matang per porsi tiap kategori terisi otomatis dari PDF Pemorsian hari yang sama — dasar menghitung keterserapan makanan.</small></div>
-        <div class="sj-st" id="sjStatus">Memuat laporan Tim Pemorsian…</div>
+        <div class="sj-st" id="sjStatus">Tekan "Masukkan PDF Laporan Tim Pemorsian" — jumlah porsi dan berat per porsi terisi otomatis.</div>
         <div class="sb-leg"><span class="m">Diisi manual</span><span class="p">Otomatis dari PDF Pemorsian</span></div>
         <table class="idtab"><tbody>
           <tr><th><label class="f" for="petugas">Nama ketua tim</label></th><td><input type="text" id="petugas" autocomplete="name" autocapitalize="characters" placeholder="Tulis nama lengkap ketua tim" required></td>
@@ -1978,6 +1978,9 @@ document.addEventListener('change', async e=>{ const t=e.target; if(t.id!=='prmF
 async function muatSajian(){
   const st = $('#sjStatus'), tgl = $('#tanggal').value;
   isiSajianForm();
+  /* TANPA-SINKRON (10 Des 2026): tidak menarik laporan Tim Pemorsian dari Drive -- cukup lewat tombol Masukkan PDF */
+  if (!(SJ && SJ.sumber)){ st.className = 'sj-st'; st.textContent = 'Tekan "Masukkan PDF Laporan Tim Pemorsian" — jumlah porsi dan berat per porsi terisi otomatis. Bisa juga diisi manual.'; }
+  isiSajianForm(); return;
   if (!BACKUP_URL || !tgl){ st.className = 'sj-st'; st.textContent = 'Isi jumlah porsi dan berat matang per porsi dari gramasi menu hari ini.'; isiSajianForm(); return; }
   st.className = 'sj-st'; st.textContent = 'Memuat laporan Tim Pemorsian…';
   let rows;
