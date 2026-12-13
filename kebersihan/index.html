@@ -2,7 +2,19 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1"><script>/* TAMPILAN-LAPTOP: di HP tampil sama seperti laptop (lebar 1100 px), posisi statis. Zoom hanya manual dengan dua jari; saat kolom diketuk, browser TIDAK boleh memperbesar sendiri dan keyboard tidak mengubah susunan. Ubah di Pengaturan > Umum. */(function(){var v='hp';try{v=JSON.parse(localStorage.getItem('prod.tampilanHP')||'"hp"')||'hp';}catch(e){}if(window.parent!==window)return;if(!(v==='laptop'&&Math.min(screen.width,screen.height)<900)){
+<meta name="viewport" content="width=device-width, initial-scale=1"><script>(function(){/* UNDUH-ARTIFAK (13 Des 2026): di dalam artifact Claude, unduhan lewat izin "downloads"; di GitHub tetap cara biasa */
+var M=new Map(),oc=URL.createObjectURL,orv=URL.revokeObjectURL;
+URL.createObjectURL=function(b){var u=oc.call(URL,b);try{if(b instanceof Blob)M.set(u,b)}catch(e){}return u};
+URL.revokeObjectURL=function(u){setTimeout(function(){M.delete(u);try{orv.call(URL,u)}catch(e){}},60000)};
+function cl(){try{if(window.claude&&window.claude.use)return window.claude}catch(e){}try{if(parent!==window&&parent.claude&&parent.claude.use)return parent.claude}catch(e){}return null}
+var dl=null;function getDl(){var c=cl();if(!c)return Promise.resolve(null);if(!dl)dl=Promise.resolve(c.use('downloads')).catch(function(){return null});return dl}
+async function simpan(h,n){var d=await getDl();if(!d)return false;var b=M.get(h);if(!b){try{b=await(await fetch(h)).blob()}catch(e){return false}}
+ try{await d.save({filename:n||'unduhan',data:b})}catch(e){}return true}
+var oclk=HTMLAnchorElement.prototype.click;
+HTMLAnchorElement.prototype.click=function(){var a=this;if(a.hasAttribute('download')&&cl()){var h=a.href,n=a.getAttribute('download');simpan(h,n).then(function(ok){if(!ok)oclk.call(a)});return}return oclk.call(this)};
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[download]');if(!a||!cl())return;e.preventDefault();var h=a.href,n=a.getAttribute('download');simpan(h,n).then(function(ok){if(!ok){var t=document.createElement('a');t.href=h;t.download=n;oclk.call(t)}})},true);
+})();</script>
+<script>/* TAMPILAN-LAPTOP: di HP tampil sama seperti laptop (lebar 1100 px), posisi statis. Zoom hanya manual dengan dua jari; saat kolom diketuk, browser TIDAK boleh memperbesar sendiri dan keyboard tidak mengubah susunan. Ubah di Pengaturan > Umum. */(function(){var v='hp';try{v=JSON.parse(localStorage.getItem('prod.tampilanHP')||'"hp"')||'hp';}catch(e){}if(window.parent!==window)return;if(!(v==='laptop'&&Math.min(screen.width,screen.height)<900)){
   /* HP-TANPA-ZOOM-FOKUS: di iPhone/iPad, Safari memperbesar halaman sendiri saat kolom diketuk. maximum-scale=1 mencegahnya; zoom dua jari tetap bisa (Safari mengabaikannya untuk cubitan). */
   var ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   var mm=document.querySelector('meta[name=viewport]');
