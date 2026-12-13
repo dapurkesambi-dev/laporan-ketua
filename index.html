@@ -3559,13 +3559,16 @@ $('#btnBuat').onclick = () => {
       $('#btnWa').href = 'https://wa.me/?text=' + encodeURIComponent(L.wa);
       $('#btnPdf').href = pdfUrl; $('#btnPdf').onclick = ev => { ev.preventDefault(); window.ktUnduh(pdfFile, pdfFile.name); };
       $('#btnBagi').classList.toggle('hide', !(navigator.canShare && navigator.canShare({files:[pdfFile]})));
-      $('#doneSub').textContent = 'Kirim teks ini ke grup WhatsApp. PDF-nya ' + (BACKUP_URL ? 'otomatis dicadangkan ke Google Drive.' : 'bisa dibuka atau dibagikan.');
+      $('#doneSub').textContent = 'Periksa dulu lewat Pratinjau. Tombol hijau: unduh PDF, kirim ke grup WhatsApp' + (BACKUP_URL ? ', dan arsipkan ke Google Drive untuk rekap.' : '.');
       $('#frm').classList.add('hide'); $('#dock').classList.add('hide'); $('#doneBox').classList.remove('hide');
       $('#driveBox').innerHTML = '';
       window.scrollTo(0,0);
+      window.__kkArsip = null;
       if (BACKUP_URL){
-        const st = document.createElement('div'); $('#driveBox').appendChild(st);
-        backupPdf({ id: Date.now()+'-'+Math.random().toString(36).slice(2,7), jenis:L.jenis, tanggal:S.tanggal, petugas:S.petugas.trim(), ringkas:ringkasData(), penelitian:dataPenelitian(), blob }, st);
+        /* ARSIP-MANUAL (13 Des 2026): tidak otomatis; diarsipkan saat tombol hijau ditekan */
+        const dataArsip = { id: Date.now()+'-'+Math.random().toString(36).slice(2,7), jenis:L.jenis, tanggal:S.tanggal, petugas:S.petugas.trim(), ringkas:ringkasData(), penelitian:dataPenelitian(), blob };
+        let sudah = false;
+        window.__kkArsip = () => { if (sudah) return; sudah = true; const st = document.createElement('div'); $('#driveBox').innerHTML=''; $('#driveBox').appendChild(st); backupPdf(dataArsip, st); };
       }
     }catch(e){
       eb.textContent = 'Laporan gagal dibuat: ' + e.message; eb.classList.remove('hide');
@@ -5461,5 +5464,28 @@ function pasang(){var t=document.getElementById('hpTop');if(!t||document.getElem
   alert('Tombol unduh belum siap. Muat ulang halaman lalu coba lagi.')};
  t.appendChild(b)}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',pasang);else pasang();setTimeout(pasang,800);})();</script>
+<style>/* TIGA-TOMBOL (13 Des 2026): layar Laporan siap = Pratinjau, Unduh+WA+Arsip, Kembali; sisanya di menu ☰ */
+#doneBox .acts .kk-menu-b{align-self:center;display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 16px;margin-top:4px;border-radius:999px;border:1px solid #d9cff7;background:#faf8ff;color:#4b3b9a;font-weight:700;font-size:13px;font-family:inherit;cursor:pointer}
+#doneBox .acts .kk-menu-b svg{width:16px;height:16px}
+#doneBox .acts .kk-menu{display:none;flex-direction:column;gap:8px;padding:10px;border:1px solid #ece7f5;border-radius:14px;background:#fbfbfd}
+#doneBox .acts .kk-menu.buka{display:flex}
+#doneBox #btnWa .kk-sub{display:block;font-size:11px;font-weight:500;opacity:.9;margin-top:2px}
+</style>
+<script>(function(){/* TIGA-TOMBOL */
+function atur(){var box=document.getElementById('doneBox');if(!box)return;var acts=box.querySelector('.acts');if(!acts||acts.dataset.kk)return;
+ var wa=document.getElementById('btnWa'),ubah=document.getElementById('btnUbah');if(!wa||!ubah)return;acts.dataset.kk='1';
+ var lbl=wa.querySelector('span')||null;
+ [].slice.call(wa.childNodes).forEach(function(n){if(n.nodeType===3&&n.textContent.trim())n.textContent=' Unduh & kirim PDF ke WA'});
+ if(!wa.querySelector('.kk-sub')){var t=[].slice.call(wa.childNodes).filter(function(n){return n.nodeType===3&&n.textContent.trim()})[0];
+  var w=document.createElement('span');w.innerHTML='Unduh & kirim PDF ke WA<span class="kk-sub">+ arsip ke Google Drive untuk rekap</span>';if(t)wa.replaceChild(w,t);else wa.appendChild(w)}
+ var mb=document.createElement('button');mb.type='button';mb.className='kk-menu-b';mb.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Lainnya';
+ var menu=document.createElement('div');menu.className='kk-menu';
+ [].slice.call(acts.children).forEach(function(c){if(c===wa||c===ubah||c.id==='btnPrat'||/Pratinjau/.test(c.textContent)&&c.tagName==='BUTTON')return;menu.appendChild(c)});
+ acts.appendChild(ubah);acts.appendChild(mb);acts.appendChild(menu);
+ mb.onclick=function(){menu.classList.toggle('buka')};
+}
+window.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('#btnWa')){try{window.__kkArsip&&window.__kkArsip()}catch(_){}}},true);
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(atur,300)});else setTimeout(atur,300);setTimeout(atur,1500);
+new MutationObserver(function(){var b=document.getElementById('doneBox');if(b&&!b.classList.contains('hide'))atur()}).observe(document.documentElement,{attributes:true,subtree:true,attributeFilter:['class']});})();</script>
 </body>
 </html>
