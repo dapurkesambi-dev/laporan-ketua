@@ -4145,8 +4145,7 @@ function baru(){var k=appKini();$('#side').classList.remove('open');
   var f=appFrame[k];if(!f||!f.contentDocument){toast('Aplikasi '+NAMA[k]+' belum siap, coba lagi');return;}
   var d=f.contentDocument,w=f.contentWindow;
   if(k==='cuci-ompreng'){if(!confirm('Mulai lembar baru Cuci Ompreng?\n\nIsian yang sekarang dikosongkan.'))return;var b=d.getElementById('btnBaru');if(b){b.click();toast('Lembar baru dimulai');}return;}
-  if(k==='kebersihan'){var back=[].slice.call(d.querySelectorAll('button')).find(function(x){return /Daftar dokumen/.test(x.textContent)&&x.offsetParent;});if(back)back.click();
-    setTimeout(function(){var nb=[].slice.call(d.querySelectorAll('button')).find(function(x){return /Buat pemeriksaan baru/.test(x.textContent);});if(nb)nb.click();else toast('Tombol pemeriksaan baru tidak ditemukan');},150);return;}
+  if(k==='kebersihan'){try{if(w.kbLembarBaru&&w.kbLembarBaru())toast('Lembar baru dimulai');}catch(e){toast('Gagal: '+e.message);}return;}
   if(k==='driver'){if(!confirm('Mulai lembar baru Driver?\n\nCatatan hari ini untuk mobil yang dipilih dikosongkan (pemeriksaan, odometer, batch, ompreng, BBM).'))return;
     try{var tg=d.getElementById('tgl').value,mb=d.getElementById('mobil').value,kunci=tg+'_'+String(mb).replace(/[^A-Za-z0-9]+/g,'-');
       var L=JSON.parse(w.localStorage.getItem('driver-log-v1')||'{}');delete L[kunci];w.localStorage.setItem('driver-log-v1',JSON.stringify(L));
