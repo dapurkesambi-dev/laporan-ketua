@@ -3,8 +3,8 @@
   "short_name": "Ketua Tim",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#f2f8f5",
-  "theme_color": "#0fae84",
+  "background_color": "#fbfbfd",
+  "theme_color": "#1e2f6b",
   "icons": [
     {
       "src": "icon.svg",
@@ -21,5 +21,8 @@
       "sizes": "512x512",
       "type": "image/png"
     }
-  ]
+  ],
+  "id": "./",
+  "scope": "./",
+  "description": "Laporan harian ketua tim SPPG Dapur Kesambi"
 }

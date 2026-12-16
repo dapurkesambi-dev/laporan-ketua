@@ -1,6 +1,11 @@
 <!DOCTYPE html>
 <html lang="id">
-<head><style>/* TANPA-KEDIP (13 Des 2026): halaman disembunyikan sampai tampilan baru siap */html.kk-muat body{opacity:0!important}html body{transition:opacity .15s ease}</style><script>(function(){var h=document.documentElement;h.classList.add('kk-muat');var done=false;function buka(){if(done)return;done=true;h.classList.remove('kk-muat')}addEventListener('load',function(){setTimeout(buka,250)});setTimeout(buka,3500)})();</script>
+<head><style>/* TANPA-KEDIP (13 Des 2026): halaman disembunyikan sampai tampilan baru siap */html.kk-muat body{opacity:0!important}html body{transition:opacity .15s ease}</style><script>(function(){var h=document.documentElement;h.classList.add('kk-muat');var done=false;function buka(){if(done)return;done=true;h.classList.remove('kk-muat')}addEventListener('load',function(){setTimeout(buka,250)});setTimeout(buka,3500)})();</script><script>(function(){/* BAGI-DARI-INDUK (14 Des 2026): di dalam aplikasi utama, bagikan PDF lewat jendela induk bila iframe ditolak */
+try{if(window.parent===window)return;var P=window.parent.navigator;if(!P||!P.share)return;
+var os=navigator.share?navigator.share.bind(navigator):null,oc=navigator.canShare?navigator.canShare.bind(navigator):null;
+Object.defineProperty(navigator,'canShare',{configurable:true,value:function(d){try{if(oc&&oc(d))return true}catch(e){}try{return P.canShare?P.canShare(d):true}catch(e){return false}}});
+Object.defineProperty(navigator,'share',{configurable:true,value:function(d){if(!os)return P.share(d);return os(d).catch(function(e){if(e&&e.name==='AbortError')throw e;return P.share(d)})}});
+}catch(e){}})();</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><script>(function(){/* UNDUH-ARTIFAK (13 Des 2026): di dalam artifact Claude, unduhan lewat izin "downloads"; di GitHub tetap cara biasa */
 var M=new Map(),oc=URL.createObjectURL,orv=URL.revokeObjectURL;
@@ -454,7 +459,7 @@ function reportHTML(d,withPhotos=true){const s=stats(d);
  <h4>${d.tanpaAlat?'B':'C'}. Kesimpulan</h4><p style="font-size:13px;margin:4px 0">${kes}</p>${d.catatan?`<p style="font-size:13px;margin:4px 0"><b>Catatan:</b> ${esc(d.catatan)}</p>`:''}`;
  const ph=[...d.ruang,...d.alat].filter(x=>x.ft.length);
  if(withPhotos&&ph.length)h+=`<h4>D. Dokumentasi Foto</h4><div class="pg">`+ph.flatMap(x=>x.ft.map((f,j)=>`<figure><img src="${f}"><figcaption>${esc(x.n)}${x.ft.length>1?' ('+(j+1)+')':''} – ${esc(x.st||[x.br,x.kd].filter(Boolean).join(', ')||'-')}</figcaption></figure>`)).join('')+`</div>`;
- h+=`<div class="ttd"><div>Mengetahui,<br>Kepala SPPG<div class="sp"></div><b><u>${esc(CFG.kepala)||'(....................)'}</u></b></div><div>${fmtTgl(d.tgl).split(', ')[1]||''}<br>Petugas Pemeriksa${d.ttd?`<br><img src="${d.ttd}">`:'<div class="sp"></div>'}<br><b><u>${esc(d.petugas)||'(....................)'}</u></b></div></div>`;
+ h+=`<div class="ttd"><div></div><div>${fmtTgl(d.tgl).split(', ')[1]||''}<br>Petugas Pemeriksa${d.ttd?`<br><img src="${d.ttd}">`:'<div class="sp"></div>'}<br><b><u>${esc(d.petugas)||'(....................)'}</u></b></div></div>`;
  return h}
 function preview(){if(!cur)return;$('#prevBody').innerHTML=`<div id="rep">${reportHTML(cur)}</div>`;$('#mPrev').classList.add('on')}
 function dlPDF(){if(!cur)return;const s=stats(cur);if(s.blank&&!confirm(`Masih ada ${s.blank} item belum diisi. Tetap unduh?`))return;
@@ -747,10 +752,10 @@ setTimeout(pasang,300);})();</script>
     var L = pdf.splitTextToSize(aman(kes), 182); pdf.text(L, 14, y); y += L.length * 4.6 + 2;
     if (d.catatan){ var L2 = pdf.splitTextToSize(aman('Catatan: ' + d.catatan), 182); pdf.text(L2, 14, y); y += L2.length * 4.6 + 2; }
     if (y > 235){ pdf.addPage(); y = 20; } y += 6;
-    pdf.text('Mengetahui,', 45, y, {align:'center'}); pdf.text('Kepala SPPG', 45, y + 4.6, {align:'center'});
+    /* TANPA-TTD-KEPALA (14 Des 2026) */
     pdf.text(aman(fmtTgl(d.tgl).split(', ')[1] || ''), 160, y, {align:'center'}); pdf.text('Petugas Pemeriksa', 160, y + 4.6, {align:'center'});
     if (d.ttd){ try{ pdf.addImage(d.ttd, d.ttd.indexOf('image/png') > 0 ? 'PNG' : 'JPEG', 140, y + 7, 40, 17); }catch(e){} }
-    pdf.setFont('helvetica', 'bold'); pdf.text(aman(CFG.kepala || '(....................)'), 45, y + 30, {align:'center'}); pdf.text(aman(d.petugas || '(....................)'), 160, y + 30, {align:'center'});
+    pdf.setFont('helvetica', 'bold'); pdf.text(aman(d.petugas || '(....................)'), 160, y + 30, {align:'center'});
     var ph = []; d.ruang.concat(d.alat).forEach(function(x){ (x.ft || []).forEach(function(f, j){ ph.push({ f:f, c:x.n + (x.ft.length > 1 ? ' (' + (j + 1) + ')' : '') + ' – ' + (x.st || [x.br, x.kd].filter(Boolean).join(', ') || '-') }); }); });
     if (ph.length){ pdf.addPage(); pdf.setFont('helvetica', 'bold'); pdf.setFontSize(10.5); pdf.text('D. Dokumentasi Foto', 14, 16);
       var col = 0, yy = 22, w = 58, h = 44;

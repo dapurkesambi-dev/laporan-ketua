@@ -1,6 +1,11 @@
 <!DOCTYPE html>
 <html lang="id">
-<head><style>/* TANPA-KEDIP (13 Des 2026): halaman disembunyikan sampai tampilan baru siap */html.kk-muat body{opacity:0!important}html body{transition:opacity .15s ease}</style><script>(function(){var h=document.documentElement;h.classList.add('kk-muat');var done=false;function buka(){if(done)return;done=true;h.classList.remove('kk-muat')}addEventListener('load',function(){setTimeout(buka,250)});setTimeout(buka,3500)})();</script>
+<head><style>/* TANPA-KEDIP (13 Des 2026): halaman disembunyikan sampai tampilan baru siap */html.kk-muat body{opacity:0!important}html body{transition:opacity .15s ease}</style><script>(function(){var h=document.documentElement;h.classList.add('kk-muat');var done=false;function buka(){if(done)return;done=true;h.classList.remove('kk-muat')}addEventListener('load',function(){setTimeout(buka,250)});setTimeout(buka,3500)})();</script><script>(function(){/* BAGI-DARI-INDUK (14 Des 2026): di dalam aplikasi utama, bagikan PDF lewat jendela induk bila iframe ditolak */
+try{if(window.parent===window)return;var P=window.parent.navigator;if(!P||!P.share)return;
+var os=navigator.share?navigator.share.bind(navigator):null,oc=navigator.canShare?navigator.canShare.bind(navigator):null;
+Object.defineProperty(navigator,'canShare',{configurable:true,value:function(d){try{if(oc&&oc(d))return true}catch(e){}try{return P.canShare?P.canShare(d):true}catch(e){return false}}});
+Object.defineProperty(navigator,'share',{configurable:true,value:function(d){if(!os)return P.share(d);return os(d).catch(function(e){if(e&&e.name==='AbortError')throw e;return P.share(d)})}});
+}catch(e){}})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><script>(function(){/* UNDUH-ARTIFAK (13 Des 2026): di dalam artifact Claude, unduhan lewat izin "downloads"; di GitHub tetap cara biasa */
 var M=new Map(),oc=URL.createObjectURL,orv=URL.revokeObjectURL;
